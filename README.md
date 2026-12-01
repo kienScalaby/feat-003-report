@@ -82,6 +82,10 @@ flowchart LR
 
 ### 2.1 Trang `Group Settings` — Đưa `Connected channels` lên vị trí #1 (`DEC-05`, `AC-05`)
 
+- **URL trang đích:**
+  - Route: `/en/community/{communityId}/settings` *(mặc định mở `tab=channelConnection`)*
+  - Localhost test (`Group 184`): http://localhost:3000/en/community/184/settings
+  - Staging (`Group 184`): https://test-membership.scalably.com/en/community/184/settings
 - **File sửa:** `settings/index.tsx`
 - **Thay đổi:** Đổi tab mặc định & fallback từ `alias` sang `channelConnection`; sắp xếp sidebar đúng thứ tự: `1. Channel Connection` → `2. Login/Register Requirement` → `3. Group Alias` → `4. Analytics & Tracking` → `5. Frequency Cap (Weekly Limit)`.
 - **Trạng thái:** ✅ Đã xong.
@@ -94,6 +98,12 @@ flowchart LR
 
 ### 2.2 Danh sách `Passes` — Ẩn `Gift` / `Crowdfunding` / `On Blockchain` & Khóa Xóa hàng loạt (`DEC-04`, `BR-04`, `BR-06`)
 
+- **URL trang đích:**
+  - Route danh sách Passes trong Project: `/en/community/{communityId}/project/{projectId}?kind=membership`
+    - Localhost test (`Group 184 / Project 332`): http://localhost:3000/en/community/184/project/332?kind=membership
+    - Staging (`Group 184 / Project 332`): https://test-membership.scalably.com/en/community/184/project/332?kind=membership
+  - Route danh sách Project (nơi bấm tạo Pass bỏ chọn *Pass or Gift*): `/en/community/{communityId}/project`
+    - Localhost test: http://localhost:3000/en/community/184/project · Staging: https://test-membership.scalably.com/en/community/184/project
 - **File sửa:** `project/index.tsx`, `Project-Item-Card/index.tsx`, `Project-Filter-Item/index.tsx`, `pages/.../project/index.tsx`
 - **Thay đổi:**
   - Ẩn tab `Gift` & `Crowdfunding` của CO; ẩn badge `On Blockchain`, lọc & nút bulk `Publish on Blockchain`.
@@ -110,6 +120,16 @@ flowchart LR
 
 ### 2.3 Màn hình `Create / Edit Pass` — Preview phải, `Max Supply = No Limit`, `Who can join`, Validate Cover, Crop `1280×800`, `ProjectPicker`, LINE & Giá JPY
 
+- **URL trang đích:**
+  - Create Pass theo Project: `/en/community/{communityId}/project/{projectId}/membership/create`
+    - Localhost test: http://localhost:3000/en/community/184/project/332/membership/create
+    - Staging: https://test-membership.scalably.com/en/community/184/project/332/membership/create
+  - Create Pass cấp Group (`ProjectPicker`): `/en/community/{communityId}/membership/create`
+    - Group `184` (có ≥ 2 Projects): http://localhost:3000/en/community/184/membership/create · https://test-membership.scalably.com/en/community/184/membership/create
+    - Group `231` (chưa nối LINE, hiện banner nhắc): http://localhost:3000/en/community/231/membership/create · https://test-membership.scalably.com/en/community/231/membership/create
+  - Edit Pass (cùng áp dụng Preview phải, giá `¥` số nguyên, `ModalConfirm` 1 bấm): `/en/community/{communityId}/project/{projectId}/membership/edit/{templateId}`
+    - Localhost test (`Pass 1166`): http://localhost:3000/en/community/184/project/332/membership/edit/1166 · Staging: https://test-membership.scalably.com/en/community/184/project/332/membership/edit/1166
+  - Link đích cài kênh LINE / Stripe từ Create Pass: `/en/community/{communityId}/settings?tab=channelConnection` và `/setting?settingTab=sellerSettings`
 - **File sửa:** `create/index.tsx`, `edit/index.tsx`, `ProjectPicker.tsx`, `validation.ts`, `MemberCardTypeRadio/index.tsx`, `useImageCropUploadQueue.tsx`, `en/common.json`, `ja/common.json`, `types.d.ts`
 
 #### 2.3.1 Đổi vị trí `Pass Preview` sang cột phải & `Max Supply` mặc định `No Limit`
@@ -153,6 +173,10 @@ flowchart LR
 
 ### 2.4 Trang Chi tiết Pass (`Pass Detail`) — Ẩn UI NFT / Blockchain / Gift / Crowdfunding / Promotion Codes & Chặn Xóa Pass đã phát hành (`BR-04`, `BR-06`)
 
+- **URL trang đích:**
+  - Route: `/en/community/{communityId}/project/{projectId}/membership/detail/{templateId}`
+  - Localhost test (`Group 184 / Project 332 / Pass 1166`, `Issued: 5`): http://localhost:3000/en/community/184/project/332/membership/detail/1166
+  - Staging (`Group 184 / Project 332 / Pass 1166`): https://test-membership.scalably.com/en/community/184/project/332/membership/detail/1166
 - **File sửa:** `detail/index.tsx`, `detail/info.tsx`, `detail/card.tsx`, `modal-change-type.tsx`
 
 | Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
