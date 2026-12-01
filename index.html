@@ -250,6 +250,17 @@
         word-break: break-all;
       }
 
+      .markdown-body td code,
+      .markdown-body th.col-nowrap,
+      .markdown-body td.col-nowrap {
+        white-space: nowrap;
+      }
+
+      .markdown-body th.col-nowrap,
+      .markdown-body td.col-nowrap {
+        width: 1%;
+      }
+
       .markdown-body th:last-child,
       .markdown-body td:last-child {
         border-right: none;
@@ -613,6 +624,18 @@
         container.querySelectorAll('table').forEach((table) => {
           const headerCells = Array.from(table.querySelectorAll('thead th'))
           const headersText = headerCells.map((th) => th.textContent.trim().toLowerCase())
+
+          if (
+            headersText[0]?.startsWith('mã') ||
+            headersText[0] === 'property' ||
+            headersText[0] === 'vai trò'
+          ) {
+            headerCells[0].classList.add('col-nowrap')
+            table.querySelectorAll('tbody tr').forEach((tr) => {
+              tr.children[0]?.classList.add('col-nowrap')
+            })
+          }
+
           const isComparisonTable =
             headersText.length === 3 &&
             headersText[0].includes('hạng mục') &&
