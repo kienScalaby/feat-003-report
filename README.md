@@ -121,10 +121,10 @@ flowchart LR
 | **Dropdown `ProjectPicker` (ẩn `+ Create Custom Project`, Group `184` ≥ 2 Projects)**<br>http://192.168.1.30:3000/en/community/184/membership/create | ![Before ProjectPicker](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-1-project-picker.png) | ![After ProjectPicker](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-1-project-picker.png) |
 | **Banner nhắc chưa nối LINE (Group `231`, trỏ tới `?tab=channelConnection`)**<br>http://192.168.1.30:3000/en/community/231/membership/create | ![Before LINE Banner](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-1b-line-banner.png) | ![After LINE Banner](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-1b-line-banner.png) |
 | **Input giá `¥` JPY số nguyên (`Paid Access`)**<br>http://192.168.1.30:3000/en/community/184/project/332/membership/create | ![Before Paid Price](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-2-paid-price.png) | ![After Paid Price](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-2-paid-price.png) |
+| **Chặn Publish Paid Pass thiếu Stripe *(vẫn cho `Save Draft`)***<br>http://192.168.1.30:3000/setting?settingTab=sellerSettings | Không chặn / không hiện nhắc cài thanh toán trước khi Publish | Chặn Publish Paid Pass khi chưa nối Stripe, giữ `Save Draft` & hiện link tới Seller Settings *(chưa chụp ảnh vì Group `184` đã nối Stripe)* |
+| **Bỏ mã xác nhận 4 chữ số (`Q-02`) khi Publish**<br>http://192.168.1.30:3000/en/community/184/project/332/membership/create | Hiện modal nhập 4 chữ số (`Saving as Final`) | Thay bằng `ModalConfirm` 1 bấm ở Create / Detail / Edit / Bulk List *(giữ xác nhận khi Delete)* |
 
-- **Các phần bổ sung đã code nhưng chưa có ảnh riêng / còn chờ:**
-  - ✅ **Chặn Publish Paid Pass thiếu Stripe** *(vẫn cho `Save Draft`)*: đã code trong `create/index.tsx` kèm link tới `http://192.168.1.30:3000/setting?settingTab=sellerSettings` *(chưa kích hoạt trên ảnh vì tài khoản test Community `184` đã cài Stripe sẵn)*.
-  - ✅ **Bỏ mã xác nhận 4 chữ số (`Q-02`)**: đã thay bằng `ModalConfirm` 1 bấm ở Create / Detail / Edit / Bulk List.
+- **Hạng mục còn chờ (`B2`):**
   - 🔲 **Chưa làm (`B2`):** Gộp Step 2 chỉnh màu vào cột phải dưới `Pass Preview` thành 1 trang duy nhất, gom `Tùy chọn nâng cao` (`Q-04`), ẩn `Listing Quantity` trùng lặp (`Q-04`), gỡ khóa `Max Supply` theo `onChainId` cũ (`Q-07`).
 
 ---

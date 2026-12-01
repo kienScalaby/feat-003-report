@@ -45,7 +45,7 @@
       }
 
       .topbar-inner {
-        max-width: 1120px;
+        max-width: 1380px;
         margin: 0 auto;
         padding: 12px 24px;
         display: flex;
@@ -62,6 +62,7 @@
         font-weight: 600;
         font-size: 14px;
         color: var(--text-heading);
+        flex-wrap: wrap;
       }
 
       .badge {
@@ -76,10 +77,23 @@
         border: 1px solid #bfdbfe;
       }
 
+      .badge.qa-done {
+        background: #f0fdf4;
+        color: #15803d;
+        border-color: #bbf7d0;
+      }
+
+      .badge.qa-has-fail {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+      }
+
       .topbar-actions {
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
       }
 
       .btn-action {
@@ -93,7 +107,7 @@
         font-weight: 500;
         cursor: pointer;
         text-decoration: none;
-        transition: background 0.15s ease, border-color 0.15s ease;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       }
 
       .btn-action:hover {
@@ -101,8 +115,27 @@
         border-color: #cbd5e1;
       }
 
+      .btn-action.btn-primary {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+
+      .btn-action.btn-primary:hover {
+        background: #dbeafe;
+      }
+
+      .btn-action.btn-danger {
+        color: #b91c1c;
+      }
+
+      .btn-action.btn-danger:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+      }
+
       .layout {
-        max-width: 1120px;
+        max-width: 1380px;
         margin: 0 auto;
         padding: 32px 24px 72px;
       }
@@ -236,7 +269,7 @@
       .markdown-body td img {
         display: block;
         width: 100%;
-        max-width: 520px;
+        max-width: 440px;
         height: auto;
         border-radius: 8px;
         border: 1px solid var(--border);
@@ -247,6 +280,130 @@
 
       .markdown-body td img:hover {
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      }
+
+      .qa-table th.col-task,
+      .qa-table td.col-task {
+        width: 24%;
+        min-width: 220px;
+      }
+
+      .qa-table th.col-qa,
+      .qa-table td.col-qa {
+        width: 22%;
+        min-width: 230px;
+      }
+
+      .qa-row-checked {
+        background: #f8fbff;
+      }
+
+      .qa-row-pass {
+        background: #f2fdf5;
+      }
+
+      .qa-row-fail {
+        background: #fef6f6;
+      }
+
+      .qa-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .qa-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .qa-check-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-heading);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .qa-checkbox {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        margin: 0;
+      }
+
+      .qa-status-group {
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .qa-pill {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--text-muted);
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .qa-pill:hover {
+        border-color: #94a3b8;
+        color: var(--text-main);
+      }
+
+      .qa-pill.active-pass {
+        background: #dcfce7;
+        border-color: #86efac;
+        color: #15803d;
+      }
+
+      .qa-pill.active-fail {
+        background: #fee2e2;
+        border-color: #fca5a5;
+        color: #b91c1c;
+      }
+
+      .qa-note {
+        width: 100%;
+        min-height: 68px;
+        resize: vertical;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .qa-note:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .qa-note::placeholder {
+        color: #94a3b8;
+      }
+
+      .qa-print-note {
+        display: none;
+        white-space: pre-wrap;
+        font-size: 12px;
+        color: var(--text-main);
       }
 
       .mermaid {
@@ -297,6 +454,13 @@
           padding: 0;
           max-width: 100%;
         }
+        .qa-note,
+        .qa-status-group {
+          display: none;
+        }
+        .qa-print-note {
+          display: block;
+        }
       }
     </style>
   </head>
@@ -305,9 +469,18 @@
       <div class="topbar-inner">
         <div class="doc-title">
           <span>FEAT-003 Implementation Report</span>
-          <span class="badge">Light Document View</span>
+          <span id="qa-progress" class="badge">QA: 0 / 0 đã tick</span>
         </div>
         <div class="topbar-actions">
+          <button id="btn-copy-qa" class="btn-action btn-primary" type="button" onclick="copyQaMarkdown()">
+            Copy kết quả QA
+          </button>
+          <button id="btn-share-qa" class="btn-action" type="button" onclick="copyQaShareLink()">
+            Copy link kèm QA
+          </button>
+          <button class="btn-action btn-danger" type="button" onclick="resetQaState()">
+            Xóa QA
+          </button>
           <a class="btn-action" href="./FEAT-003-Implementation-Report.md" target="_blank" rel="noopener">
             Raw .md
           </a>
@@ -331,6 +504,316 @@
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
     <script>
+      const QA_STORAGE_KEY = 'feat003_tester_qa_v1'
+      let qaState = {}
+      let qaTasks = []
+
+      function encodeQaPayload(obj) {
+        const json = JSON.stringify(obj)
+        const bytes = new TextEncoder().encode(json)
+        let binary = ''
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i])
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+      }
+
+      function decodeQaPayload(str) {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/')
+        const pad = b64 + '==='.slice((b64.length + 3) % 4)
+        const binary = atob(pad)
+        const bytes = new Uint8Array(binary.length)
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i)
+        }
+        return JSON.parse(new TextDecoder().decode(bytes))
+      }
+
+      function loadQaState() {
+        try {
+          const hash = window.location.hash || ''
+          if (hash.startsWith('#qa=')) {
+            const decoded = decodeQaPayload(hash.slice(4))
+            if (decoded && typeof decoded === 'object') {
+              qaState = decoded
+              localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(qaState))
+              return
+            }
+          }
+        } catch (err) {
+          console.warn('Could not decode QA link hash:', err)
+        }
+        try {
+          const saved = localStorage.getItem(QA_STORAGE_KEY)
+          qaState = saved ? JSON.parse(saved) : {}
+        } catch {
+          qaState = {}
+        }
+      }
+
+      function saveQaState() {
+        try {
+          localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(qaState))
+        } catch { }
+        updateQaProgress()
+      }
+
+      function slugifyTaskTitle(title, fallbackIndex) {
+        const base = String(title || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+        return base ? `task-${base.slice(0, 48)}` : `task-${fallbackIndex}`
+      }
+
+      function autoResizeTextarea(el) {
+        el.style.height = 'auto'
+        el.style.height = Math.max(68, el.scrollHeight) + 'px'
+      }
+
+      function applyRowState(tr, entry) {
+        tr.classList.remove('qa-row-checked', 'qa-row-pass', 'qa-row-fail')
+        if (entry?.status === 'fail') {
+          tr.classList.add('qa-row-fail')
+        } else if (entry?.status === 'pass') {
+          tr.classList.add('qa-row-pass')
+        } else if (entry?.checked) {
+          tr.classList.add('qa-row-checked')
+        }
+      }
+
+      function updateQaProgress() {
+        const total = qaTasks.length
+        let checkedCount = 0
+        let failCount = 0
+        qaTasks.forEach(({ id }) => {
+          const item = qaState[id]
+          if (item?.checked) checkedCount++
+          if (item?.status === 'fail') failCount++
+        })
+        const badge = document.getElementById('qa-progress')
+        if (!badge) return
+        badge.textContent = failCount > 0
+          ? `QA: ${checkedCount} / ${total} đã tick (${failCount} Lỗi)`
+          : `QA: ${checkedCount} / ${total} đã tick`
+        badge.classList.remove('qa-done', 'qa-has-fail')
+        if (failCount > 0) {
+          badge.classList.add('qa-has-fail')
+        } else if (total > 0 && checkedCount === total) {
+          badge.classList.add('qa-done')
+        }
+      }
+
+      function setupTesterColumns(container) {
+        qaTasks = []
+        const usedIds = new Set()
+
+        container.querySelectorAll('table').forEach((table) => {
+          const headerCells = Array.from(table.querySelectorAll('thead th'))
+          const headersText = headerCells.map((th) => th.textContent.trim().toLowerCase())
+          const isComparisonTable =
+            headersText.length === 3 &&
+            headersText[0].includes('hạng mục') &&
+            headersText[1].includes('trước') &&
+            headersText[2].includes('sau')
+
+          if (!isComparisonTable) return
+
+          table.classList.add('qa-table')
+          headerCells[0].classList.add('col-task')
+
+          const qaTh = document.createElement('th')
+          qaTh.className = 'col-qa'
+          qaTh.textContent = 'Tester (Tick & Note)'
+          table.querySelector('thead tr').appendChild(qaTh)
+
+          table.querySelectorAll('tbody tr').forEach((tr) => {
+            const cells = Array.from(tr.children)
+            if (cells[0]) cells[0].classList.add('col-task')
+
+            const strongEl = cells[0]?.querySelector('strong')
+            const rawTitle = (strongEl ? strongEl.textContent : cells[0]?.textContent || '').trim()
+            let taskId = slugifyTaskTitle(rawTitle, qaTasks.length + 1)
+            if (usedIds.has(taskId)) {
+              taskId = `${taskId}-${qaTasks.length + 1}`
+            }
+            usedIds.add(taskId)
+
+            const current = qaState[taskId] || { checked: false, status: '', note: '' }
+            qaTasks.push({ id: taskId, title: rawTitle })
+
+            const td = document.createElement('td')
+            td.className = 'col-qa'
+
+            const cell = document.createElement('div')
+            cell.className = 'qa-cell'
+
+            const controls = document.createElement('div')
+            controls.className = 'qa-controls'
+
+            const checkLabel = document.createElement('label')
+            checkLabel.className = 'qa-check-wrap'
+
+            const checkbox = document.createElement('input')
+            checkbox.type = 'checkbox'
+            checkbox.className = 'qa-checkbox'
+            checkbox.checked = Boolean(current.checked)
+
+            const labelText = document.createElement('span')
+            labelText.textContent = 'Đã test'
+
+            checkLabel.appendChild(checkbox)
+            checkLabel.appendChild(labelText)
+
+            const statusGroup = document.createElement('div')
+            statusGroup.className = 'qa-status-group'
+
+            const passBtn = document.createElement('button')
+            passBtn.type = 'button'
+            passBtn.className = 'qa-pill'
+            passBtn.textContent = 'Pass'
+
+            const failBtn = document.createElement('button')
+            failBtn.type = 'button'
+            failBtn.className = 'qa-pill'
+            failBtn.textContent = 'Lỗi'
+
+            statusGroup.appendChild(passBtn)
+            statusGroup.appendChild(failBtn)
+
+            controls.appendChild(checkLabel)
+            controls.appendChild(statusGroup)
+
+            const textarea = document.createElement('textarea')
+            textarea.className = 'qa-note'
+            textarea.rows = 3
+            textarea.placeholder = 'Ghi chú tester...'
+            textarea.value = current.note || ''
+
+            const printNote = document.createElement('div')
+            printNote.className = 'qa-print-note'
+            printNote.textContent = current.note || ''
+
+            function syncUi() {
+              const entry = qaState[taskId] || { checked: false, status: '', note: '' }
+              checkbox.checked = Boolean(entry.checked)
+              passBtn.classList.toggle('active-pass', entry.status === 'pass')
+              failBtn.classList.toggle('active-fail', entry.status === 'fail')
+              printNote.textContent = entry.note || ''
+              applyRowState(tr, entry)
+            }
+
+            checkbox.addEventListener('change', () => {
+              const entry = qaState[taskId] || { checked: false, status: '', note: '' }
+              entry.checked = checkbox.checked
+              if (!entry.checked) entry.status = ''
+              qaState[taskId] = entry
+              syncUi()
+              saveQaState()
+            })
+
+            passBtn.addEventListener('click', () => {
+              const entry = qaState[taskId] || { checked: false, status: '', note: '' }
+              entry.status = entry.status === 'pass' ? '' : 'pass'
+              if (entry.status) entry.checked = true
+              qaState[taskId] = entry
+              syncUi()
+              saveQaState()
+            })
+
+            failBtn.addEventListener('click', () => {
+              const entry = qaState[taskId] || { checked: false, status: '', note: '' }
+              entry.status = entry.status === 'fail' ? '' : 'fail'
+              if (entry.status) entry.checked = true
+              qaState[taskId] = entry
+              syncUi()
+              saveQaState()
+            })
+
+            textarea.addEventListener('input', () => {
+              const entry = qaState[taskId] || { checked: false, status: '', note: '' }
+              entry.note = textarea.value
+              qaState[taskId] = entry
+              printNote.textContent = entry.note
+              autoResizeTextarea(textarea)
+              saveQaState()
+            })
+
+            cell.appendChild(controls)
+            cell.appendChild(textarea)
+            cell.appendChild(printNote)
+            td.appendChild(cell)
+            tr.appendChild(td)
+
+            syncUi()
+            requestAnimationFrame(() => autoResizeTextarea(textarea))
+          })
+        })
+
+        updateQaProgress()
+      }
+
+      function flashButtonLabel(btnId, tempText, fallbackText) {
+        const btn = document.getElementById(btnId)
+        if (!btn) return
+        btn.textContent = tempText
+        setTimeout(() => {
+          btn.textContent = fallbackText
+        }, 1800)
+      }
+
+      async function copyQaMarkdown() {
+        const lines = ['# Kết quả QA — FEAT-003', '']
+        qaTasks.forEach(({ id, title }, idx) => {
+          const item = qaState[id] || {}
+          const tick = item.checked ? '[x]' : '[ ]'
+          const tag = item.status === 'pass' ? ' (PASS)' : item.status === 'fail' ? ' (LỖI)' : ''
+          lines.push(`- ${tick} **${idx + 1}. ${title}**${tag}`)
+          if (item.note && item.note.trim()) {
+            lines.push(`  - Note: ${item.note.trim().replace(/\n+/g, ' / ')}`)
+          }
+        })
+        const text = lines.join('\n')
+        try {
+          await navigator.clipboard.writeText(text)
+          flashButtonLabel('btn-copy-qa', 'Đã copy!', 'Copy kết quả QA')
+        } catch {
+          window.prompt('Copy kết quả QA bên dưới:', text)
+        }
+      }
+
+      async function copyQaShareLink() {
+        const compact = {}
+        Object.keys(qaState).forEach((k) => {
+          const v = qaState[k]
+          if (v && (v.checked || v.status || (v.note && v.note.trim()))) {
+            compact[k] = v
+          }
+        })
+        const encoded = encodeQaPayload(compact)
+        const baseUrl = window.location.href.split('#')[0]
+        const shareUrl = Object.keys(compact).length ? `${baseUrl}#qa=${encoded}` : baseUrl
+        try {
+          history.replaceState(null, '', shareUrl)
+          await navigator.clipboard.writeText(shareUrl)
+          flashButtonLabel('btn-share-qa', 'Đã copy link!', 'Copy link kèm QA')
+        } catch {
+          window.prompt('Copy link kèm kết quả QA:', shareUrl)
+        }
+      }
+
+      function resetQaState() {
+        if (!window.confirm('Xóa toàn bộ tick và ghi chú QA đã lưu trên trình duyệt này?')) return
+        qaState = {}
+        localStorage.removeItem(QA_STORAGE_KEY)
+        if (window.location.hash.startsWith('#qa=')) {
+          history.replaceState(null, '', window.location.href.split('#')[0])
+        }
+        renderReport()
+      }
+
       function closeLightbox() {
         const box = document.getElementById('lightbox')
         box.classList.remove('open')
@@ -342,6 +825,7 @@
       })
 
       async function renderReport() {
+        loadQaState()
         const container = document.getElementById('content')
         try {
           const res = await fetch('./FEAT-003-Implementation-Report.md', {
@@ -356,6 +840,8 @@
 
           marked.setOptions({ gfm: true, breaks: false })
           container.innerHTML = marked.parse(md)
+
+          setupTesterColumns(container)
 
           container.querySelectorAll('table').forEach((table) => {
             const wrap = document.createElement('div')
