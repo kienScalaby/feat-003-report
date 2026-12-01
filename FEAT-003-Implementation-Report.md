@@ -82,90 +82,48 @@ flowchart LR
 
 ### 2.1 Trang `Group Settings` — Đưa `Connected channels` lên vị trí #1 (`DEC-05`, `AC-05`)
 
-- **URL trang đích:**
-  - Route: `/en/community/{communityId}/settings` *(mặc định mở `tab=channelConnection`)*
-  - Localhost test (`Group 184`): http://localhost:3000/en/community/184/settings
-  - Staging (`Group 184`): https://test-membership.scalably.com/en/community/184/settings
 - **File sửa:** `settings/index.tsx`
 - **Thay đổi:** Đổi tab mặc định & fallback từ `alias` sang `channelConnection`; sắp xếp sidebar đúng thứ tự: `1. Channel Connection` → `2. Login/Register Requirement` → `3. Group Alias` → `4. Analytics & Tracking` → `5. Frequency Cap (Weekly Limit)`.
 - **Trạng thái:** ✅ Đã xong.
 
-| Trước (`origin/main`) | Sau (`feat/feat-003`) |
-| :---: | :---: |
-| ![Before Group Settings](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-1-settings.png) | ![After Group Settings](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-1-settings.png) |
+| Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
+| :--- | :---: | :---: |
+| **Group Settings (`Connected channels` #1)**<br>https://test-membership.scalably.com/en/community/184/settings | ![Before Group Settings](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-1-settings.png) | ![After Group Settings](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-1-settings.png) |
 
 ---
 
 ### 2.2 Danh sách `Passes` — Ẩn `Gift` / `Crowdfunding` / `On Blockchain` & Khóa Xóa hàng loạt (`DEC-04`, `BR-04`, `BR-06`)
 
-- **URL trang đích:**
-  - Route danh sách Passes trong Project: `/en/community/{communityId}/project/{projectId}?kind=membership`
-    - Localhost test (`Group 184 / Project 332`): http://localhost:3000/en/community/184/project/332?kind=membership
-    - Staging (`Group 184 / Project 332`): https://test-membership.scalably.com/en/community/184/project/332?kind=membership
-  - Route danh sách Project (nơi bấm tạo Pass bỏ chọn *Pass or Gift*): `/en/community/{communityId}/project`
-    - Localhost test: http://localhost:3000/en/community/184/project · Staging: https://test-membership.scalably.com/en/community/184/project
 - **File sửa:** `project/index.tsx`, `Project-Item-Card/index.tsx`, `Project-Filter-Item/index.tsx`, `pages/.../project/index.tsx`
 - **Thay đổi:**
   - Ẩn tab `Gift` & `Crowdfunding` của CO; ẩn badge `On Blockchain`, lọc & nút bulk `Publish on Blockchain`.
-  - Bỏ modal trung gian chọn *Pass or Gift* khi bấm Tạo Pass.
+  - Bỏ modal trung gian chọn *Pass or Gift* khi bấm Tạo Pass (https://test-membership.scalably.com/en/community/184/project).
   - Khóa Xóa hàng loạt khi có Pass đã phát hành (`issued > 0`) và thay xác nhận bulk Save as Final sang 1-click confirm (`ModalConfirm`).
 - **Còn chưa làm (nhóm `B2`):** Gom danh sách Passes cấp Group phẳng (khi `>= 2` Projects hiện bộ lọc & nhãn Project chữ nhỏ), chuẩn hóa bộ lọc `Draft` / `Listed` / `Unlisted`, Empty State 4 yếu tố (`FEAT-001`), tách `Store > Listed Passes`.
 
 | Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
 | :--- | :---: | :---: |
-| **Tab & Card Passes List** | ![Before Passes List](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-2-passes-list.png) | ![After Passes List](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-2-passes-list.png) |
-| **Chặn Xóa hàng loạt Pass đã phát hành (`Issued: 5`)** | ![Before List Bulk Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-4-list-delete-guard.png) | ![After List Bulk Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-4-list-delete-guard.png) |
+| **Tab & Card Passes List**<br>https://test-membership.scalably.com/en/community/184/project/332?kind=membership | ![Before Passes List](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-2-passes-list.png) | ![After Passes List](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-2-passes-list.png) |
+| **Chặn Xóa hàng loạt Pass đã phát hành (`Issued: 5`)**<br>https://test-membership.scalably.com/en/community/184/project/332?kind=membership | ![Before List Bulk Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-4-list-delete-guard.png) | ![After List Bulk Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-4-list-delete-guard.png) |
 
 ---
 
 ### 2.3 Màn hình `Create / Edit Pass` — Preview phải, `Max Supply = No Limit`, `Who can join`, Validate Cover, Crop `1280×800`, `ProjectPicker`, LINE & Giá JPY
 
-- **URL trang đích:**
-  - Create Pass theo Project: `/en/community/{communityId}/project/{projectId}/membership/create`
-    - Localhost test: http://localhost:3000/en/community/184/project/332/membership/create
-    - Staging: https://test-membership.scalably.com/en/community/184/project/332/membership/create
-  - Create Pass cấp Group (`ProjectPicker`): `/en/community/{communityId}/membership/create`
-    - Group `184` (có ≥ 2 Projects): http://localhost:3000/en/community/184/membership/create · https://test-membership.scalably.com/en/community/184/membership/create
-    - Group `231` (chưa nối LINE, hiện banner nhắc): http://localhost:3000/en/community/231/membership/create · https://test-membership.scalably.com/en/community/231/membership/create
-  - Edit Pass (cùng áp dụng Preview phải, giá `¥` số nguyên, `ModalConfirm` 1 bấm): `/en/community/{communityId}/project/{projectId}/membership/edit/{templateId}`
-    - Localhost test (`Pass 1166`): http://localhost:3000/en/community/184/project/332/membership/edit/1166 · Staging: https://test-membership.scalably.com/en/community/184/project/332/membership/edit/1166
-  - Link đích cài kênh LINE / Stripe từ Create Pass: `/en/community/{communityId}/settings?tab=channelConnection` và `/setting?settingTab=sellerSettings`
 - **File sửa:** `create/index.tsx`, `edit/index.tsx`, `ProjectPicker.tsx`, `validation.ts`, `MemberCardTypeRadio/index.tsx`, `useImageCropUploadQueue.tsx`, `en/common.json`, `ja/common.json`, `types.d.ts`
-
-#### 2.3.1 Đổi vị trí `Pass Preview` sang cột phải & `Max Supply` mặc định `No Limit`
-
-| Trước (`origin/main`) | Sau (`feat/feat-003`) |
-| :---: | :---: |
-| ![Before Create Pass Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-3a-create-pass-top.png) | ![After Create Pass Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-3a-create-pass-top.png) |
-
-#### 2.3.2 Đổi nhãn `Who can join`, mặc định Listing `No Limit` & bỏ chữ `"NFTs"`
-
-| Trước (`origin/main`) | Sau (`feat/feat-003`) |
-| :---: | :---: |
-| ![Before Create Pass Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-3b-create-pass-lower.png) | ![After Create Pass Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-3b-create-pass-lower.png) |
-
-#### 2.3.3 Validate thiếu Ảnh bìa / trường bắt buộc & tự cuộn tới lỗi đầu tiên
-
-| Trước (`origin/main`) | Sau (`feat/feat-003`) |
-| :---: | :---: |
-| ![Before Validation](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-4-create-validation.png) | ![After Validation](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-4-create-validation.png) |
-
-#### 2.3.4 Fix modal Crop ảnh — nút `Cancel` / `Save` nằm trọn trong màn hình `1280×800`
-
-| Trước (`origin/main`) | Sau (`feat/feat-003`) |
-| :---: | :---: |
-| ![Before Crop Modal](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-5-crop-modal.png) | ![After Crop Modal](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-5-crop-modal.png) |
-
-#### 2.3.5 `ProjectPicker` (ẩn `+ Create Custom Project`, ưu tiên `isDefault`, ẩn khi `<= 1` Project) & Banner nhắc nối LINE (Group `231`) & Giá `¥` số nguyên
 
 | Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
 | :--- | :---: | :---: |
-| **Dropdown `ProjectPicker` (Group `184` ≥ 2 Projects)** | ![Before ProjectPicker](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-1-project-picker.png) | ![After ProjectPicker](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-1-project-picker.png) |
-| **Banner nhắc chưa nối LINE (Group `231`)** | ![Before LINE Banner](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-1b-line-banner.png) | ![After LINE Banner](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-1b-line-banner.png) |
-| **Input giá `¥` JPY số nguyên (`Paid Access`)** | ![Before Paid Price](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-2-paid-price.png) | ![After Paid Price](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-2-paid-price.png) |
+| **Đổi `Pass Preview` sang cột phải & `Max Supply = No Limit`** *(cũng áp dụng cho Edit: `/membership/edit/1166`)*<br>https://test-membership.scalably.com/en/community/184/project/332/membership/create | ![Before Create Pass Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-3a-create-pass-top.png) | ![After Create Pass Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-3a-create-pass-top.png) |
+| **Đổi nhãn `Who can join`, Listing `No Limit` & bỏ chữ `"NFTs"`**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/create | ![Before Create Pass Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-3b-create-pass-lower.png) | ![After Create Pass Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-3b-create-pass-lower.png) |
+| **Validate thiếu Ảnh bìa / trường bắt buộc & tự cuộn tới lỗi đầu tiên**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/create | ![Before Validation](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-4-create-validation.png) | ![After Validation](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-4-create-validation.png) |
+| **Fix modal Crop ảnh — nút `Cancel` / `Save` gọn trong `1280×800`**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/create | ![Before Crop Modal](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-5-crop-modal.png) | ![After Crop Modal](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-5-crop-modal.png) |
+| **Dropdown `ProjectPicker` (ẩn `+ Create Custom Project`, Group `184` ≥ 2 Projects)**<br>https://test-membership.scalably.com/en/community/184/membership/create | ![Before ProjectPicker](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-1-project-picker.png) | ![After ProjectPicker](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-1-project-picker.png) |
+| **Banner nhắc chưa nối LINE (Group `231`, trỏ tới `?tab=channelConnection`)**<br>https://test-membership.scalably.com/en/community/231/membership/create | ![Before LINE Banner](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-1b-line-banner.png) | ![After LINE Banner](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-1b-line-banner.png) |
+| **Input giá `¥` JPY số nguyên (`Paid Access`)**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/create | ![Before Paid Price](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-2-paid-price.png) | ![After Paid Price](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-2-paid-price.png) |
 
 - **Các phần bổ sung đã code nhưng chưa có ảnh riêng / còn chờ:**
-  - ✅ **Chặn Publish Paid Pass thiếu Stripe** *(vẫn cho `Save Draft`)*: đã code trong `create/index.tsx` kèm link tới `/setting?settingTab=sellerSettings` *(chưa kích hoạt trên ảnh vì tài khoản test Community `184` đã cài Stripe sẵn)*.
+  - ✅ **Chặn Publish Paid Pass thiếu Stripe** *(vẫn cho `Save Draft`)*: đã code trong `create/index.tsx` kèm link tới `https://test-membership.scalably.com/setting?settingTab=sellerSettings` *(chưa kích hoạt trên ảnh vì tài khoản test Community `184` đã cài Stripe sẵn)*.
   - ✅ **Bỏ mã xác nhận 4 chữ số (`Q-02`)**: đã thay bằng `ModalConfirm` 1 bấm ở Create / Detail / Edit / Bulk List.
   - 🔲 **Chưa làm (`B2`):** Gộp Step 2 chỉnh màu vào cột phải dưới `Pass Preview` thành 1 trang duy nhất, gom `Tùy chọn nâng cao` (`Q-04`), ẩn `Listing Quantity` trùng lặp (`Q-04`), gỡ khóa `Max Supply` theo `onChainId` cũ (`Q-07`).
 
@@ -173,17 +131,13 @@ flowchart LR
 
 ### 2.4 Trang Chi tiết Pass (`Pass Detail`) — Ẩn UI NFT / Blockchain / Gift / Crowdfunding / Promotion Codes & Chặn Xóa Pass đã phát hành (`BR-04`, `BR-06`)
 
-- **URL trang đích:**
-  - Route: `/en/community/{communityId}/project/{projectId}/membership/detail/{templateId}`
-  - Localhost test (`Group 184 / Project 332 / Pass 1166`, `Issued: 5`): http://localhost:3000/en/community/184/project/332/membership/detail/1166
-  - Staging (`Group 184 / Project 332 / Pass 1166`): https://test-membership.scalably.com/en/community/184/project/332/membership/detail/1166
 - **File sửa:** `detail/index.tsx`, `detail/info.tsx`, `detail/card.tsx`, `modal-change-type.tsx`
 
 | Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
 | :--- | :---: | :---: |
-| **Header & Cột phải (`Gift Now`, `Publish on Blockchain`, `Promotion Codes`, `Who can join`)** | ![Before Pass Detail Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-6a-pass-detail-top.png) | ![After Pass Detail Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-6a-pass-detail-top.png) |
-| **`Listing Details` (`Gifted`, `Gift History`, `Crowdfunding Event`, `Blockchain Data`)** | ![Before Pass Detail Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-6b-pass-detail-lower.png) | ![After Pass Detail Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-6b-pass-detail-lower.png) |
-| **Chặn Xóa Pass khi đã phát hành (`Issued: 5`)** | ![Before Detail Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-3-detail-delete-guard.png) | ![After Detail Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-3-detail-delete-guard.png) |
+| **Header & Cột phải (`Gift Now`, `Publish on Blockchain`, `Promotion Codes`, `Who can join`)**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/detail/1166 | ![Before Pass Detail Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-6a-pass-detail-top.png) | ![After Pass Detail Top](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-6a-pass-detail-top.png) |
+| **`Listing Details` (`Gifted`, `Gift History`, `Crowdfunding Event`, `Blockchain Data`)**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/detail/1166 | ![Before Pass Detail Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-6b-pass-detail-lower.png) | ![After Pass Detail Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-6b-pass-detail-lower.png) |
+| **Chặn Xóa Pass khi đã phát hành (`Issued: 5`)**<br>https://test-membership.scalably.com/en/community/184/project/332/membership/detail/1166 | ![Before Detail Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-3-detail-delete-guard.png) | ![After Detail Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-3-detail-delete-guard.png) |
 
 ---
 
@@ -206,7 +160,7 @@ flowchart LR
   - [x] `npx tsc --noEmit`: **0 lỗi**
   - [x] `npx eslint` trên 5 file TSX sửa cuối & 15 file TS/TSX Nhóm A trước đó: **0 errors** *(chỉ còn warnings `react-hooks/exhaustive-deps` có sẵn từ trước)*
   - [x] `node tests/unit/sso-verify-later.test.cjs`: **11/11 pass**
-  - [x] Đối chiếu trực tiếp trên `http://localhost:3000` ở viewport `1280×800`: **13 cặp ảnh Before/After** *(riêng case thiếu Stripe chưa kích hoạt trực tiếp vì Community `184` đã cài Stripe sẵn)*
+  - [x] Chụp ảnh đối chiếu Trước / Sau ở viewport `1280×800`: **13 cặp ảnh Before/After** *(riêng case thiếu Stripe chưa kích hoạt trực tiếp vì Community `184` đã cài Stripe sẵn)*
 - **Hạng mục ngoài phạm vi `FEAT-003`:**
   - Chuyển đổi `Project` gắn với Pass/Item *(Milestone 2 — tách ticket riêng, không chặn Release 1)*.
   - `Pass Page > Share`, `Tracking Links`, `Members` (`FEAT-004`), Member Join / Mobile `My Passes` (`FEAT-005`), `Store > Offer ID` (`FEAT-006`).

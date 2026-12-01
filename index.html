@@ -208,6 +208,13 @@
         border-bottom: 1px solid var(--border);
         border-right: 1px solid var(--border);
         vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+
+      .markdown-body td a {
+        font-size: 12px;
+        font-weight: 400;
+        word-break: break-all;
       }
 
       .markdown-body th:last-child,
@@ -337,7 +344,9 @@
       async function renderReport() {
         const container = document.getElementById('content')
         try {
-          const res = await fetch('./FEAT-003-Implementation-Report.md')
+          const res = await fetch('./FEAT-003-Implementation-Report.md', {
+            cache: 'no-store'
+          })
           if (!res.ok) throw new Error('HTTP ' + res.status)
           let md = await res.text()
           md = md.replaceAll(
@@ -361,6 +370,11 @@
             div.className = 'mermaid'
             div.textContent = code.textContent
             pre.parentNode.replaceChild(div, pre)
+          })
+
+          container.querySelectorAll('a[href^="http"]').forEach((link) => {
+            link.setAttribute('target', '_blank')
+            link.setAttribute('rel', 'noopener noreferrer')
           })
 
           container.querySelectorAll('td img').forEach((img) => {
