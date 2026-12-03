@@ -3,8 +3,8 @@
 | Mã & Tên Tính năng | **FEAT-003-01** — Quản lý `Passes` và màn hình Tạo / Sửa Pass cho `CO` *(thuộc `FEAT-003`)* |
 | Tài liệu & Trạng thái | Spec gốc `FEAT-003`: **`APPROVED (02/12/2026)`** · Task giao việc **`FEAT-003-01` (`v5` — `02/12/2026 16:23`, due `11/12/2026`)** |
 | Người thực hiện & Review | **Frontend: Kiên** · **Backend: Tâm** · Review: QA, Tech Lead |
-| Nhánh Dev & Tiến độ | `feat/feat-003` *(đã commit mốc 1 [`f0e847826`](https://github.com/quangnle/scalably-membership-web) — 18 file; phần còn lại chờ Figma, BA & API)* |
-| Cập nhật Báo cáo | `2026-12-03` |
+| Nhánh Dev & Tiến độ | `feat/feat-003` *(Mốc 1 đã commit [`f0e847826`](https://github.com/quangnle/scalably-membership-web) — 18 file; Mốc 2 UI đang hoàn thiện: Pass Card Figma, Create/Edit 1 màn hình, `PassesEmptyState`, trang Passes cấp Group `/community/[communityId]/passes` & `SearchableProjectFilter`; còn lại chờ API contract & BA chốt cuối)* |
+| Cập nhật Báo cáo | `2026-12-04` |
 
 # [FEAT-003-01] — ĐẦU VIỆC CỦA KIÊN (FE) & ĐỐI CHIẾU TÀI LIỆU GIAO VIỆC (`02/12/2026`)
 
@@ -16,11 +16,11 @@
 
 - **Mục tiêu (`FEAT-003-01`):** `CO` quản lý toàn bộ Pass của Group trong **1 danh sách phẳng duy nhất**, tạo/sửa Pass trên **1 màn hình** (Cấu hình + Preview + Màu + `Advanced options`), lưu Draft/Publish/List/Unlist/Xóa theo đúng quy tắc Backend, ẩn UI cũ không xóa dữ liệu, và sắp xếp `Group Settings`. **Frontend chỉ sửa UI mới sau khi có Figma duyệt và copy/translation BA duyệt.**
 
-| Cụm việc của Kiên (`FEAT-003-01`) | Trạng thái | Đã làm trên `f0e847826` vs Phần còn lại |
+| Cụm việc của Kiên (`FEAT-003-01`) | Trạng thái | Đã làm (`f0e847826` + Mốc 2 UI) vs Phần còn lại |
 | :--- | :---: | :--- |
-| **1. Màn hình Tạo & Sửa Pass 1 trang** *(Form + Preview + Màu + `Advanced options` + Crop `1280×800`)* | 🟡 **Xong nền cơ bản (`f0e847826`)** | **Đã xong:** Preview qua phải, Crop `Save` gọn `1280×800`, giá `¥` JPY số nguyên, banner LINE, `Who can join`, `Max Supply = No Limit`, ẩn `+ Create Custom Project` & bỏ modal *Pass or Gift*.<br>**Còn lại *(chờ Figma + BA + API)*:** Gộp Cấu hình + Màu sắc thành 1 trang, gom 7 trường phụ vào `Advanced options` thu gọn, giữ state khi đóng/mở Advanced hay API lỗi, **không tạo/chọn `Default Project` ở FE** (khi không chọn thì để BE tự gắn ngầm `Default Project`). |
+| **1. Màn hình Tạo & Sửa Pass 1 trang** *(Form + Preview + Màu + `Advanced options` + Crop `1280×800`)* | 🟢 **Xong UI theo Figma (`1187`, `1188`)** | **Đã xong:** Preview lanyard (`PassCardPreview`) + mục `Pass Appearance -> Customize` mở Modal `CardAppearanceCustomizer`; gộp Tạo/Sửa thành **1 màn hình** theo Figma (mặt trước `Cover`, `Name`, `Payment Option`, `Price`, `Expiration` mặc định `No expiration date`, `Who can join`, `ProjectPicker`; gom các trường phụ vào `Advanced Options` thu gọn mặc định với `Payment Plan` và `Max Supply` mỗi mục 1 hàng, tự mở khi có lỗi validate); giữ nguyên logic crop `257.5/343`.<br>**Còn lại *(chờ BA + API Tâm)*:** Gắn lỗi API vào từng field, bỏ bước tạo ngầm `Default Project` ở FE theo contract BE, khóa trường sửa khi đã có người mua (`FEAT-004` nhúng dùng chung). |
 | **2. Lưu Draft, Publish, List/Unlist, Chỉnh sửa & Xóa Pass** | 🟡 **Xong bước đầu (`f0e847826`)** | **Đã xong:** Chặn Xóa UI khi `issued > 0`, chặn Publish Paid Pass thiếu Stripe (ở Create/Edit), hiện đang dùng `ModalConfirm` 1 bấm.<br>**Còn lại *(chờ BA + Tâm + `FEAT-004`)*:** `Draft` chỉ cần Tên (vẫn lưu khi thiếu Stripe); **hỏi BA xác nhận bỏ mã 4 chữ số** (`Publish Check` 1 bấm mới là đề xuất); gắn lỗi API vào đúng từng trường thiếu; chặn Publish/List Paid Pass bị ngắt Stripe; khóa trường sửa + giải thích giá mới & lý do chặn Xóa từ Server; chuyển sang `Share` (`FEAT-004`) và bàn giao component form sửa dùng chung cho Hoàng. |
-| **3. Danh sách `Passes` toàn Group & dòng `sale quantity` cũ** | 🔲 **Chờ Figma + Contract + bàn giao từ `FEAT-002-01`** | Mở thẳng danh sách phẳng toàn Group từ Left Menu (gồm cả `Draft` và Pass chưa gắn Project); nhận lại **Project filter có tìm kiếm** từ Hoàng (`FEAT-002-01`), **không cắt kết quả ở `100` Project**, ẩn filter/nhãn khi `0`/`1` Project, reset filter khi đổi Group, giữ nguyên `CL`; hiển thị `Draft`/`Listed`/`Unlisted` theo API & quy tắc `Private Pass`; thêm 1 dòng `sale quantity` lịch sử trên Pass Detail cũ. |
+| **3. Danh sách `Passes` toàn Group, Pass Card Figma & dòng `sale quantity` cũ** | 🟢 **Xong UI & trang `/passes` cấp Group** | **Đã xong:** Tạo trang mới `/community/[communityId]/passes` dành cho `CO` (bỏ 4 tab Project, lấy toàn bộ Pass của Group qua `GET /templates?communityId=...&kind=membership`, giữ nguyên trang `/project/[id]` cho `CL`); thiết kế lại **Pass Card lanyard** (`PassLanyardHeader`, cover vuông `1:1`, Light/Dark theme theo `dataBackground`, 3 dòng thông số căn 2 đầu, nút `More` `48px` & menu nổi); Empty State `No Passes yet` + 2 thẻ hướng dẫn (`PassesEmptyState`); `SearchableProjectFilter` tải hết Project (không cắt ở `100` Project), ẩn khi `0`/`1` Project, reset khi đổi Group.<br>**Còn lại *(chờ merge/BE/BA)*:** Trỏ item `Passes` của `feat/left-menu` sang `/community/${communityId}/passes`; chốt nhãn `Private Pass` `Listed`/`Unlisted`; thêm 1 dòng `sale quantity` lịch sử trên Pass Detail cũ. |
 | **4. `Group Settings` & Ẩn UI cũ giữ DB** | 🟡 **Xong phần lớn UI (`f0e847826`)** | **Đã xong:** Mở mặc định `Connected channels` #1 (`settings/index.tsx`) và ẩn UI NFT/Blockchain/Gift/Crowdfunding/`Promotion Codes` trên List/Create/Detail.<br>**Còn lại:** Dùng chung section & route `Connected channels` với `FEAT-001-01`; sắp thứ tự **`Connected channels → Edit Group → Group Privacy → Pause Group → Archive Group`**, **giữ nguyên các mục khác & `Frequency Cap` không xóa** theo Figma/BA duyệt. |
 
 ### 0.2 Phân ranh giới Phối hợp & Thứ tự Bàn giao (Theo `FEAT-003-01` v5)
@@ -132,6 +132,20 @@ flowchart LR
 | **`Listing Details` (`Gifted`, `Gift History`, `Crowdfunding Event`, `Blockchain Data`)**<br>http://192.168.1.30:3000/en/community/184/project/332/membership/detail/1166 | ![Before Pass Detail Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-6b-pass-detail-lower.png) | ![After Pass Detail Lower](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-6b-pass-detail-lower.png) |
 | **Chặn Xóa Pass khi đã phát hành (`Issued: 5`)**<br>http://192.168.1.30:3000/en/community/184/project/332/membership/detail/1166 | ![Before Detail Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/before-b1-3-detail-delete-guard.png) | ![After Detail Delete](https://raw.githubusercontent.com/kienScalaby/feat-003-report/main/screenshots/after-b1-3-detail-delete-guard.png) |
 
+### 2.5 Mốc 2 (UI mới theo Figma `FEAT-003` — Pass Card, Create/Edit 1 màn hình & Trang Passes cấp Group cho `CO`)
+
+- **Figma tham chiếu:** `ScalablyMembership--dev3-` (`FEAT-003`: `MacBook Pro 16" - 1159`, `1187`, `1188`, `Passes - Empty`).
+- **Thay đổi đã làm trên working tree `feat/feat-003`:**
+  1. **Thẻ Pass lanyard & Preview dùng chung** (`PassCardVisuals.tsx`, `PassAppearanceSidebar.tsx`, `Project-Item-Card/index.tsx`, `project/index.tsx`):
+     - Đục lỗ dây đeo `PassLanyardHeader`, khung ảnh vuông `1:1` (giữ nguyên tỉ lệ & logic crop ảnh hiện tại ở `useImageCropUploadQueue.tsx`), badge trạng thái 1 pill góc dưới phải, hỗ trợ Light Theme & Custom/Dark Theme theo `dataBackground`, 3 dòng thông số căn 2 đầu (`Max Supply`, `Stock in Store`, `Issued`), nút `More` cao `48px` & menu nổi, lưới 4 cột `gap-6`.
+  2. **Create / Edit Pass 1 màn hình** (`create/index.tsx`, `edit/index.tsx`, `CoverImageUploader.tsx`):
+     - Gộp Cấu hình + Preview + Tùy biến giao diện thành **1 màn hình** (nút `Customize` dưới `Member Pass Preview` mở Modal `CardAppearanceCustomizer`; ẩn stepper Step 1/Step 2).
+     - Mặt trước giữ `Cover` + `Name of Pass` + `Payment Option` + `Price` + `Expiration` (`No expiration date` mặc định tick ở Create, `activatedAt` mặc định ngày hiện tại) + `Who can join` + `ProjectPicker`; gom các trường phụ vào `Advanced Options` đóng mặc định (`Payment Plan` và `Max Supply` tách mỗi mục 1 hàng, tự mở nếu có lỗi validate).
+  3. **Trang thêm mới `Passes` cấp Group cho `CO`** (`src/pages/community/[communityId]/passes/index.tsx`, `src/modules/passes/index.tsx`, `PassesEmptyState.tsx`, `SearchableProjectFilter.tsx`):
+     - Mở phẳng toàn bộ Pass của Group qua `GET /templates?communityId=...&kind=membership` (không đi qua Project trước; giữ nguyên trang Project cũ `/project/[id]` cho `CL`).
+     - Empty state `No Passes yet` + nút **Create Your First Pass** + 2 thẻ **What members will see** / **What you'll need**.
+     - `SearchableProjectFilter` tải đủ mọi trang Project (không cắt ở `100` Project), chỉ hiện khi `>= 2` Projects, hiển thị tên Project trên từng thẻ Pass và reset khi đổi Group.
+
 ---
 
 ## PHẦN 3: MA TRẬN QUY TẮC & KIỂM TRA KỸ THUẬT (`FEAT-003-01` v5)
@@ -147,12 +161,16 @@ flowchart LR
 | **`BR-05`** | Ẩn UI NFT/WAX/Blockchain/Gift/Crowdfunding/`Promotion Codes` trong phạm vi Pass mà **không xóa model/DB** (giữ nguyên luồng `CL`) | ✅ **Đã xong phần hiển thị** *(rà lại lần cuối theo list BA/Design duyệt)* |
 | **`BR-06`** | `Group Settings`: `Connected channels → Edit Group → Group Privacy → Pause Group → Archive Group`; **giữ các mục cài đặt khác & `Frequency Cap` không xóa**; Home/Tạo Pass/DM dùng chung route `Connected channels` (`FEAT-001-01`) | 🟡 **Xong mở mặc định `Connected channels` #1** *(chờ Figma đầy đủ để sắp xếp toàn trang Settings)* |
 
-### 3.2 Kết quả Kiểm tra Kỹ thuật trên `feat/feat-003` (`commit f0e847826`)
+### 3.2 Kết quả Kiểm tra Kỹ thuật trên `feat/feat-003` (`commit f0e847826` + Mốc 2 UI)
 
 - **Kiểm tra sau khi commit mốc 1 (`f0e847826` — `18` file):**
   - [x] `npx tsc --noEmit`: **0 lỗi** (exit code `0`)
   - [x] `npx eslint` trên 16 file TS/TSX đã sửa: **0 errors** (`8` warnings `react-hooks/exhaustive-deps` có sẵn) + JSON valid (`en/common.json`, `ja/common.json`)
   - [x] Chụp ảnh đối chiếu Trước / Sau ở viewport `1280×800`: **13 cặp ảnh Before/After** *(riêng case thiếu Stripe chưa kích hoạt trực tiếp trên ảnh vì Community `184` đã cài Stripe sẵn)*
+- **Kiểm tra sau Mốc 2 UI (`2026-12-04` — Pass Card, Create/Edit 1 màn hình & Trang `/passes`):**
+  - [x] `npx tsc --noEmit`: **0 lỗi** (`TSC_EXIT=0`)
+  - [x] `npx eslint` trên toàn bộ file mới/cập nhật (`PassCardVisuals.tsx`, `PassAppearanceSidebar.tsx`, `PassesEmptyState.tsx`, `SearchableProjectFilter.tsx`, `Project-Item-Card/index.tsx`, `CoverImageUploader.tsx`, `project/index.tsx`, `passes/index.tsx`, `pages/community/[communityId]/passes/index.tsx`, `create/index.tsx`, `edit/index.tsx`): **0 errors** (`LINT_EXIT=0`) + JSON valid (`en/common.json`, `ja/common.json`)
+  - [x] Kiểm tra route trang mới `/en/community/184/passes` trên LAN: phản hồi **HTTP `200`**
 - **Hạng mục ngoài phạm vi `FEAT-003-01` (không tự làm trong task này):**
   - Xây mới Left Menu / Home / quyền Project (`FEAT-001` / `002` — chỉ tích hợp phần giao nhau); `Pass Page` 4 tab, tự sinh Tracking Link mặc định, QR, `Members` (`FEAT-004`); Join Flow & `My Passes` Member (`FEAT-005`); `Store` / `Offer ID` (`FEAT-006`).
   - Chuyển Pass/Item giữa Project (Milestone 2); đổi chính sách/chuyển Subscription khách đang dùng sang điều kiện mới; xóa dữ liệu legacy hoặc xây UI `CL` mới.
@@ -167,9 +185,9 @@ flowchart LR
 
 | Hạng mục cần Figma | Chi tiết cần Design thiết kế / BA chốt cho Kiên | Màn hình liên quan |
 | :--- | :--- | :--- |
-| **Form Tạo / Sửa Pass hợp nhất + `Advanced options` *(Desktop & Mobile Admin Mode)*** | Figma bố cục 1 màn hình: mặt trước (`Tên`, `Miễn phí/Có phí + Giá ¥`, `Who can join`, `Ảnh bìa`, `Expiration`), vị trí bộ chọn màu/preview, khối thu gọn `Advanced options`, vị trí ô chọn `Project` (tùy chọn), khóa trường khi có người mua, vị trí báo lỗi API theo từng trường & trạng thái `loading/error/success`. *(Dùng chung form Sửa này cho `Pass Page > Settings` của `FEAT-004`.)* | [Mở Create Pass](http://192.168.1.30:3000/en/community/184/project/332/membership/create) |
-| **Modal `Crop ảnh` gọn ở `1280×800` & màn nhỏ** | Xác nhận bố cục nút `Save` luôn thấy và bấm được ngay ở viewport `1280×800` và màn nhỏ, không phải cuộn tìm nút. *(Hiện FE đã chỉnh CSS bước đầu, chờ Design chốt layout chuẩn.)* | [Mở Create Pass](http://192.168.1.30:3000/en/community/184/project/332/membership/create) |
-| **Danh sách `Passes` phẳng + `Project filter` + Dòng `sale quantity` cũ** | Figma cho danh sách toàn Group: ô `Project filter` có tìm kiếm & nhãn Project chữ nhỏ (`>= 2` Projects), 4 trạng thái (`empty/loading/error/success`), hiển thị `Private Pass`, và vị trí/kiểu trình bày 1 dòng `sale quantity` lịch sử trên trang Pass *(phối hợp vị trí với `FEAT-004`)*. | [Mở Passes List](http://192.168.1.30:3000/en/community/184/project/332?kind=membership) |
+| **Form Tạo / Sửa Pass hợp nhất + `Advanced options` *(Desktop & Mobile Admin Mode)*** | ✅ **Đã có Figma (`1187`, `1188`) & đã lên UI 1 màn hình.** Còn chờ BA/Tâm chốt: khóa trường khi có người mua, vị trí báo lỗi API theo từng trường & trạng thái `loading/error/success` từ Server *(dùng chung form Sửa này cho `Pass Page > Settings` của `FEAT-004`)*. | [Mở Create Pass](http://192.168.1.30:3000/en/community/184/membership/create) |
+| **Modal `Crop ảnh` gọn ở `1280×800` & màn nhỏ** | ✅ Giữ nguyên logic & tỉ lệ crop hiện tại (`257.5/343`) theo xác nhận team, nút `Save` gọn trong `1280×800`; còn chờ kiểm tra thêm trên màn hình nhỏ. | [Mở Create Pass](http://192.168.1.30:3000/en/community/184/membership/create) |
+| **Danh sách `Passes` phẳng + `Project filter` + Dòng `sale quantity` cũ** | ✅ **Đã có Figma (`1159`, `Passes - Empty`) & đã tạo trang `/passes` + Pass Card + `SearchableProjectFilter` + `PassesEmptyState`.** Còn chờ: chốt hiển thị `Private Pass` (`Listed`/`Unlisted`) và vị trí/kiểu trình bày 1 dòng `sale quantity` lịch sử trên trang Pass *(phối hợp với `FEAT-004`)*. | [Mở Passes List (CO)](http://192.168.1.30:3000/en/community/184/passes) |
 | **Bố cục đầy đủ `Group Settings` & Danh sách ẩn UI cũ** | Figma Desktop/Mobile cho thứ tự: `Connected channels → Edit Group → Group Privacy → Pause Group → Archive Group` mà **vẫn giữ lối vào các mục còn lại & `Frequency Cap`** (không xóa mục nào). Chốt danh sách field/nút NFT/Blockchain/Gift/Crowdfunding/`Promotion Codes` cần ẩn. | [Mở Group Settings](http://192.168.1.30:3000/en/community/184/settings) |
 | **`[BA Chốt]` Bỏ mã 4 chữ số sang `Publish Check` 1 bấm** | `FEAT-003-01` ghi rõ đây **chưa phải quyết định tự động** *(không được suy ra từ yêu cầu ẩn Blockchain)* — xin BA xác nhận chính thức bỏ ô nhập mã 4 chữ số để dùng `Publish Check` 1 bấm *(kèm UI modal nếu giữ hoặc đổi)*. | [Mở Create Pass](http://192.168.1.30:3000/en/community/184/project/332/membership/create) |
 | **`[BA Chốt]` Nhãn `Private Pass` & Quyền sửa Pass *chưa có người mua*** | ① Cách hiển thị trạng thái `Listed`/`Unlisted` & thao tác cho **`Private Pass`** (vì không hiện trên Store). ② Chốt ma trận sửa cho Pass **đã Publish nhưng chưa có người nhận/mua**: có cho sửa **màu thẻ, `Who can join`, tăng/giảm `Max Supply`** không *(không tự suy rộng)*. | [Mở Pass Detail](http://192.168.1.30:3000/en/community/184/project/332/membership/detail/1166) |
