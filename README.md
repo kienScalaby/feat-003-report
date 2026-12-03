@@ -170,3 +170,31 @@ flowchart LR
   - Chính sách đổi giá / xác nhận đồng ý gia hạn cho khách `Subscription` hiện hữu *(tách thành task riêng sau Release 1 — `DEC-06`)*.
   - `Pass Page > Share`, `Tracking Links`, `Members` (`FEAT-004`), Member Join / Mobile `My Passes` (`FEAT-005`), `Store > Offer ID` (`FEAT-006` Release 2), dời `Frequency Cap` sang `Direct Marketing` (Release 3).
   - Chuyển đổi `Project` gắn với Pass/Item *(đã xác nhận 4 bảng: `project_members`, `templates`, `product_offers`, `crowd_funding`)* & vị trí mới cho `Create Project` / `CL`.
+
+---
+
+## PHẦN 4: PHẦN NHẬP PHẢN HỒI CHO DESIGNER (XIN FIGMA) & BACKEND (XIN API / CHỐT NGHIỆP VỤ)
+
+> Designer / BA / Backend có thể điền trực tiếp **Link Figma**, **API Endpoint / Payload**, tích xác nhận và ghi chú ngay tại bảng dưới đây, sau đó bấm nút **Copy kết quả** hoặc **Copy link kèm dữ liệu** để gửi lại cho Dev.
+
+### 4.1 Phần dành cho Designer & BA — Xin Figma & Bộ Copy (`DEC-01`, `DEC-04`, `DEC-05`, `DEC-09`)
+
+| Hạng mục cần Figma | Chi tiết cần Design thiết kế / BA chốt | Màn hình liên quan |
+| :--- | :--- | :--- |
+| **Trang `Group Settings` hợp nhất (`#1` → `#8`, Desktop & Mobile)** | Gộp thêm `#5 Edit Group`, `#6 Group Privacy`, `#7 Pause Group`, `#8 Archive Group` vào cùng trang `Group Settings` với `#1 Connected channels` (`FEAT-001-01`). Chốt layout dạng sidebar tab hay cuộn 1 trang dài. | http://192.168.1.30:3000/en/community/184/settings |
+| **Tạo / Sửa Pass 1 trang (`Advanced options` + Chọn màu dưới Preview)** | Mẫu UI khối thu gọn `Advanced options` (7 trường đóng mặc định), bộ chọn màu nền/chữ đặt ngay dưới `Pass Preview` bên phải, layout Mobile, và dòng cảnh báo khóa trường / sửa giá khi Pass đã có người mua (`DEC-06`). | http://192.168.1.30:3000/en/community/184/project/332/membership/create |
+| **Hộp thoại `Publish Check` 1 bấm & Banner LINE / Stripe** | UI chuẩn cho modal xác nhận `Publish Check` (thay mã 4 số ở Create / Edit / Bulk List), banner nhắc chưa nối LINE trên Tạo Pass, và thông báo chặn thiếu Stripe khi Publish/List Paid Pass (`DEC-04`, `DEC-07`). | http://192.168.1.30:3000/en/community/184/project/332/membership/create |
+| **Danh sách `Passes` cấp Group phẳng & Empty State (`FEAT-001`)** | Bộ lọc `Project` ở đầu trang, vị trí & cỡ chữ tên `Project` nhỏ trên từng Card Pass (`>= 2` Projects), màn hình lọc 0 kết quả (`Xóa bộ lọc`), Empty State 4 yếu tố CO & `Introduction` mặc định Member (`FEAT-001-02`). | http://192.168.1.30:3000/en/community/184/project/332?kind=membership |
+| **Hiển thị 1 dòng `Listing Quantity` cũ trên `Pass Detail`** | Nhãn chữ, vị trí hiển thị tại khối `Listing Details` và câu giải thích ngắn để CO phân biệt với `Max Supply` trên các Pass cũ (`DEC-05`). | http://192.168.1.30:3000/en/community/184/project/332/membership/detail/1166 |
+| **Bộ Copy chuẩn (VI / EN / JA) từ BA** | Text chính thức cho: `Advanced options`, trạng thái `Draft` / `Listed` / `Unlisted`, tiêu đề & nút `Publish Check`, ghi chú *"Giá/chu kỳ mới chỉ áp dụng cho người mua mới"*, và câu báo lỗi thiếu Stripe. | — |
+
+### 4.2 Phần dành cho Backend & Team — Xin API, Schema & Chốt Phối hợp (`DEC-02`, `DEC-03`, `DEC-06`, `DEC-07`)
+
+| Hạng mục cần API / Chốt | Chi tiết cần Backend trả về / Team xác nhận | Tham chiếu Spec |
+| :--- | :--- | :--- |
+| **Sửa kiểm tra Stripe Connect theo ma trận `DEC-07`** | Gỡ check Stripe khỏi luồng lưu `Draft` (kể cả Có phí) & tạo/xuất bản `Free Pass`; bổ sung check Stripe khi `Publish` Draft cũ / batch publish & `List` lại Paid Pass + mã lỗi chuẩn để FE dẫn sang cài đặt Stripe. | `DEC-07`, `BR-02`, `AC-03` |
+| **`Default Project` là Project tạo đầu tiên (cũ nhất)** | API danh sách `Project` trả cờ `isDefault` đúng vào Project tạo sớm nhất khi Group có `>= 2` Projects (hoặc xác nhận để FE tự sort theo `createdAt` / `id` tăng dần). | `DEC-03`, `BR-01`, `AC-01` |
+| **Cờ / đếm `ordersCount` & Chặn Sửa/Xóa Pass ở Server** | API Pass trả `ordersCount` (hoặc cờ `canDelete`); làm rõ đơn `failed`/`cancelled`/`expired` có tính là đơn hàng cấm Xóa không; BE chặn Delete (`400`/`409`) & khóa đổi `Free↔Paid`, `1 lần↔Định kỳ`, `Activation`, `Expiration`. | `DEC-06`, `BR-04`, `AC-04` |
+| **Tự động `Listed`, `Private Pass` & Đổi giá `Subscription`** | API Publish tự đánh dấu `Listed` (`onSale = true`); chốt nhãn hiển thị trong quản trị cho `Private Pass` đã xuất bản; xác nhận cơ chế BE/Stripe bảo toàn giá & chu kỳ cũ cho người đang giữ `Subscription` khi CO đổi giá. | `DEC-02`, `DEC-06`, `BR-03` |
+| **Sửa `Listing Quantity` cũ & 2 đầu việc rà DB song song** | Chốt khi Edit Pass cũ có `Listing Quantity` riêng thì ẩn ô sửa (giữ nguyên DB) hay vẫn cho chỉnh; BE thống kê số Group Prod đang chạy `Promotion Codes`/`Gift`/`Crowdfunding` & xác nhận 4 bảng gắn `Project`. | `DEC-05`, `DEC-08` |
+| **Phân công FE & Thống nhất Route (`Hoàng` ↔ `Kiên` ↔ `Tâm`)** | Chốt `Hoàng` hay `Kiên` code phần gộp `#5`–`#8` vào `Group Settings` (`FEAT-001-01` vs `DEC-09`); thống nhất query/route mở LINE/Email Settings (`?tab=channelConnection`), route Tạo Pass (`001-03`) & route `Pass Page > Share` (`FEAT-004`). | `DEC-09`, `FEAT-001-01`, `FEAT-004` |

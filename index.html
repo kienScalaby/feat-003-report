@@ -417,6 +417,102 @@
         color: var(--text-main);
       }
 
+      .handoff-toolbar {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin: 14px 0 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .handoff-badges {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .handoff-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .handoff-table th.col-handoff-title,
+      .handoff-table td.col-handoff-title {
+        width: 24%;
+        min-width: 210px;
+      }
+
+      .handoff-table th.col-handoff-desc,
+      .handoff-table td.col-handoff-desc {
+        width: 34%;
+        min-width: 250px;
+      }
+
+      .handoff-table th.col-handoff-input,
+      .handoff-table td.col-handoff-input {
+        width: 32%;
+        min-width: 280px;
+      }
+
+      .handoff-link-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .qa-link-input {
+        width: 100%;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .qa-link-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .qa-link-input::placeholder {
+        color: #94a3b8;
+      }
+
+      .handoff-open-btn {
+        display: none;
+        flex-shrink: 0;
+        padding: 5px 10px;
+        border-radius: 7px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        color: #1d4ed8 !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        white-space: nowrap;
+        word-break: normal !important;
+      }
+
+      .handoff-open-btn.visible {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      html {
+        scroll-padding-top: 72px;
+      }
+
       .mermaid {
         background: var(--bg-subtle);
         border: 1px solid var(--border);
@@ -466,6 +562,9 @@
           max-width: 100%;
         }
         .qa-note,
+        .qa-link-input,
+        .handoff-toolbar,
+        .handoff-open-btn,
         .qa-status-group {
           display: none;
         }
@@ -483,11 +582,14 @@
           <span id="qa-progress" class="badge">QA: 0 / 0 đã tick</span>
         </div>
         <div class="topbar-actions">
+          <button class="btn-action" type="button" onclick="scrollToHandoff()">
+            Xin Figma / API ↓
+          </button>
           <button id="btn-copy-qa" class="btn-action btn-primary" type="button" onclick="copyQaMarkdown()">
             Copy kết quả QA
           </button>
           <button id="btn-share-qa" class="btn-action" type="button" onclick="copyQaShareLink()">
-            Copy link kèm QA
+            Copy link kèm dữ liệu
           </button>
           <button class="btn-action btn-danger" type="button" onclick="resetQaState()">
             Xóa QA
@@ -516,8 +618,11 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
     <script>
       const QA_STORAGE_KEY = 'feat003_tester_qa_v1'
+      const HANDOFF_STORAGE_KEY = 'feat003_handoff_v1'
       let qaState = {}
       let qaTasks = []
+      let handoffState = {}
+      let handoffItems = []
 
       function encodeQaPayload(obj) {
         const json = JSON.stringify(obj)
@@ -546,8 +651,15 @@
           if (hash.startsWith('#qa=')) {
             const decoded = decodeQaPayload(hash.slice(4))
             if (decoded && typeof decoded === 'object') {
-              qaState = decoded
+              if (decoded.qa !== undefined || decoded.handoff !== undefined) {
+                qaState = decoded.qa || {}
+                handoffState = decoded.handoff || {}
+              } else {
+                qaState = decoded
+                handoffState = {}
+              }
               localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(qaState))
+              localStorage.setItem(HANDOFF_STORAGE_KEY, JSON.stringify(handoffState))
               return
             }
           }
@@ -560,6 +672,12 @@
         } catch {
           qaState = {}
         }
+        try {
+          const savedHandoff = localStorage.getItem(HANDOFF_STORAGE_KEY)
+          handoffState = savedHandoff ? JSON.parse(savedHandoff) : {}
+        } catch {
+          handoffState = {}
+        }
       }
 
       function saveQaState() {
@@ -567,6 +685,37 @@
           localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(qaState))
         } catch { }
         updateQaProgress()
+      }
+
+      function saveHandoffState() {
+        try {
+          localStorage.setItem(HANDOFF_STORAGE_KEY, JSON.stringify(handoffState))
+        } catch { }
+        updateHandoffProgress()
+      }
+
+      function updateHandoffProgress() {
+        const designItems = handoffItems.filter((i) => i.kind === 'design')
+        const beItems = handoffItems.filter((i) => i.kind === 'backend')
+        const designDone = designItems.filter(({ id }) => {
+          const v = handoffState[id]
+          return v && (v.done || (v.ref && v.ref.trim()))
+        }).length
+        const beDone = beItems.filter(({ id }) => {
+          const v = handoffState[id]
+          return v && (v.done || (v.ref && v.ref.trim()))
+        }).length
+
+        const designBadge = document.getElementById('handoff-design-progress')
+        if (designBadge) {
+          designBadge.textContent = `Design / Figma: ${designDone} / ${designItems.length}`
+          designBadge.classList.toggle('qa-done', designItems.length > 0 && designDone === designItems.length)
+        }
+        const beBadge = document.getElementById('handoff-be-progress')
+        if (beBadge) {
+          beBadge.textContent = `Backend / API: ${beDone} / ${beItems.length}`
+          beBadge.classList.toggle('qa-done', beItems.length > 0 && beDone === beItems.length)
+        }
       }
 
       function slugifyTaskTitle(title, fallbackIndex) {
@@ -634,6 +783,13 @@
             table.querySelectorAll('tbody tr').forEach((tr) => {
               tr.children[0]?.classList.add('col-nowrap')
             })
+          }
+
+          const isDesignTable = headersText.length === 3 && headersText[0].includes('hạng mục cần figma')
+          const isBackendTable = headersText.length === 3 && headersText[0].includes('hạng mục cần api')
+          if (isDesignTable || isBackendTable) {
+            setupSingleHandoffTable(table, headerCells, isDesignTable ? 'design' : 'backend')
+            return
           }
 
           const isComparisonTable =
@@ -778,6 +934,245 @@
         updateQaProgress()
       }
 
+      function isHttpUrl(val) {
+        return /^https?:\/\/\S+/i.test(String(val || '').trim())
+      }
+
+      function setupSingleHandoffTable(table, headerCells, kind) {
+        const isDesign = kind === 'design'
+        table.classList.add('handoff-table')
+        if (headerCells[0]) headerCells[0].classList.add('col-handoff-title')
+        if (headerCells[1]) headerCells[1].classList.add('col-handoff-desc')
+
+        const th = document.createElement('th')
+        th.className = 'col-handoff-input'
+        th.textContent = isDesign
+          ? 'Nhập Figma Link & Ghi chú (Designer / BA)'
+          : 'Nhập API / Endpoint & Phản hồi (Backend / Team)'
+        table.querySelector('thead tr').appendChild(th)
+
+        const usedIds = new Set(handoffItems.map((i) => i.id))
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+          const cells = Array.from(tr.children)
+          if (cells[0]) cells[0].classList.add('col-handoff-title')
+          if (cells[1]) cells[1].classList.add('col-handoff-desc')
+
+          const strongEl = cells[0]?.querySelector('strong')
+          const rawTitle = (strongEl ? strongEl.textContent : cells[0]?.textContent || '').trim()
+          const descText = (cells[1]?.textContent || '').trim()
+          let itemId = `${kind}-${slugifyTaskTitle(rawTitle, handoffItems.length + 1)}`
+          if (usedIds.has(itemId)) {
+            itemId = `${itemId}-${handoffItems.length + 1}`
+          }
+          usedIds.add(itemId)
+
+          const current = handoffState[itemId] || { done: false, ref: '', note: '' }
+          handoffItems.push({ id: itemId, kind, title: rawTitle, desc: descText })
+
+          const td = document.createElement('td')
+          td.className = 'col-handoff-input'
+
+          const cell = document.createElement('div')
+          cell.className = 'qa-cell'
+
+          const controls = document.createElement('div')
+          controls.className = 'qa-controls'
+
+          const checkLabel = document.createElement('label')
+          checkLabel.className = 'qa-check-wrap'
+
+          const checkbox = document.createElement('input')
+          checkbox.type = 'checkbox'
+          checkbox.className = 'qa-checkbox'
+          checkbox.checked = Boolean(current.done)
+
+          const labelText = document.createElement('span')
+          labelText.textContent = isDesign ? 'Đã có Figma / Chốt' : 'Đã có API / Chốt'
+
+          checkLabel.appendChild(checkbox)
+          checkLabel.appendChild(labelText)
+          controls.appendChild(checkLabel)
+
+          const linkRow = document.createElement('div')
+          linkRow.className = 'handoff-link-row'
+
+          const refInput = document.createElement('input')
+          refInput.type = isDesign ? 'url' : 'text'
+          refInput.className = 'qa-link-input'
+          refInput.placeholder = isDesign
+            ? 'Dán link Figma (https://figma.com/...)...'
+            : 'Endpoint / Field / Ticket (vd: GET /projects...)'
+          refInput.value = current.ref || ''
+
+          const openLink = document.createElement('a')
+          openLink.className = 'handoff-open-btn'
+          openLink.target = '_blank'
+          openLink.rel = 'noopener noreferrer'
+          openLink.textContent = 'Mở ↗'
+
+          linkRow.appendChild(refInput)
+          linkRow.appendChild(openLink)
+
+          const textarea = document.createElement('textarea')
+          textarea.className = 'qa-note'
+          textarea.rows = 2
+          textarea.placeholder = isDesign
+            ? 'Ghi chú / Copy từ Designer hoặc BA...'
+            : 'Ghi chú Payload / Cách xử lý từ Backend hoặc Team...'
+          textarea.value = current.note || ''
+
+          const printNote = document.createElement('div')
+          printNote.className = 'qa-print-note'
+
+          function syncHandoffUi() {
+            const entry = handoffState[itemId] || { done: false, ref: '', note: '' }
+            checkbox.checked = Boolean(entry.done)
+            const refTrimmed = (entry.ref || '').trim()
+            if (isHttpUrl(refTrimmed)) {
+              openLink.href = refTrimmed
+              openLink.classList.add('visible')
+            } else {
+              openLink.removeAttribute('href')
+              openLink.classList.remove('visible')
+            }
+            tr.classList.remove('qa-row-pass', 'qa-row-checked')
+            if (entry.done) {
+              tr.classList.add('qa-row-pass')
+            } else if (refTrimmed || (entry.note && entry.note.trim())) {
+              tr.classList.add('qa-row-checked')
+            }
+            const printParts = []
+            if (entry.done) printParts.push(isDesign ? '[Đã có Figma]' : '[Đã có API]')
+            if (refTrimmed) printParts.push(refTrimmed)
+            if (entry.note && entry.note.trim()) printParts.push(entry.note.trim())
+            printNote.textContent = printParts.join('\n')
+          }
+
+          checkbox.addEventListener('change', () => {
+            const entry = handoffState[itemId] || { done: false, ref: '', note: '' }
+            entry.done = checkbox.checked
+            handoffState[itemId] = entry
+            syncHandoffUi()
+            saveHandoffState()
+          })
+
+          refInput.addEventListener('input', () => {
+            const entry = handoffState[itemId] || { done: false, ref: '', note: '' }
+            entry.ref = refInput.value
+            if (entry.ref.trim() && !entry.done && isDesign && isHttpUrl(entry.ref)) {
+              entry.done = true
+            }
+            handoffState[itemId] = entry
+            syncHandoffUi()
+            saveHandoffState()
+          })
+
+          textarea.addEventListener('input', () => {
+            const entry = handoffState[itemId] || { done: false, ref: '', note: '' }
+            entry.note = textarea.value
+            handoffState[itemId] = entry
+            autoResizeTextarea(textarea)
+            syncHandoffUi()
+            saveHandoffState()
+          })
+
+          cell.appendChild(controls)
+          cell.appendChild(linkRow)
+          cell.appendChild(textarea)
+          cell.appendChild(printNote)
+          td.appendChild(cell)
+          tr.appendChild(td)
+
+          syncHandoffUi()
+          requestAnimationFrame(() => autoResizeTextarea(textarea))
+        })
+
+        updateHandoffProgress()
+      }
+
+      function setupHandoffToolbar(container) {
+        const h2List = Array.from(container.querySelectorAll('h2'))
+        const handoffH2 = h2List.find((el) => el.textContent.includes('PHẦN 4'))
+        if (!handoffH2) return
+        handoffH2.id = 'handoff-section'
+
+        const bar = document.createElement('div')
+        bar.className = 'handoff-toolbar'
+        bar.innerHTML = `
+          <div class="handoff-badges">
+            <span id="handoff-design-progress" class="badge">Design / Figma: 0 / 0</span>
+            <span id="handoff-be-progress" class="badge">Backend / API: 0 / 0</span>
+          </div>
+          <div class="handoff-actions">
+            <button id="btn-copy-design" class="btn-action btn-primary" type="button" onclick="copyHandoffMarkdown('design')">
+              Copy xin Figma (Design)
+            </button>
+            <button id="btn-copy-backend" class="btn-action btn-primary" type="button" onclick="copyHandoffMarkdown('backend')">
+              Copy xin API (Backend)
+            </button>
+            <button id="btn-copy-handoff-all" class="btn-action" type="button" onclick="copyHandoffMarkdown('all')">
+              Copy tất cả đã điền
+            </button>
+            <button class="btn-action btn-danger" type="button" onclick="resetHandoffState()">
+              Xóa nhập Design/BE
+            </button>
+          </div>
+        `
+        handoffH2.insertAdjacentElement('afterend', bar)
+        updateHandoffProgress()
+      }
+
+      function scrollToHandoff() {
+        const el = document.getElementById('handoff-section')
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+
+      async function copyHandoffMarkdown(scope) {
+        const list = scope === 'all'
+          ? handoffItems
+          : handoffItems.filter((item) => item.kind === scope)
+        const heading =
+          scope === 'design'
+            ? '# Yêu cầu Figma & Copy — FEAT-003 (Design / BA)'
+            : scope === 'backend'
+              ? '# Yêu cầu API & Chốt Nghiệp vụ — FEAT-003 (Backend / Team)'
+              : '# Phản hồi Figma & API — FEAT-003'
+        const lines = [heading, '']
+        list.forEach(({ id, kind, title, desc }, idx) => {
+          const item = handoffState[id] || {}
+          const tick = item.done ? '[x]' : '[ ]'
+          const tag = kind === 'design' ? '[Design/BA]' : '[Backend/Team]'
+          lines.push(`- ${tick} **${idx + 1}. ${title}** ${scope === 'all' ? tag : ''}`.trim())
+          lines.push(`  - Cần: ${desc}`)
+          if (item.ref && item.ref.trim()) {
+            lines.push(`  - ${kind === 'design' ? 'Figma' : 'API / Field'}: ${item.ref.trim()}`)
+          }
+          if (item.note && item.note.trim()) {
+            lines.push(`  - Ghi chú: ${item.note.trim().replace(/\n+/g, ' / ')}`)
+          }
+        })
+        const text = lines.join('\n')
+        const btnMap = {
+          design: ['btn-copy-design', 'Copy xin Figma (Design)'],
+          backend: ['btn-copy-backend', 'Copy xin API (Backend)'],
+          all: ['btn-copy-handoff-all', 'Copy tất cả đã điền']
+        }
+        const [btnId, label] = btnMap[scope] || btnMap.all
+        try {
+          await navigator.clipboard.writeText(text)
+          flashButtonLabel(btnId, 'Đã copy!', label)
+        } catch {
+          window.prompt('Copy nội dung bên dưới:', text)
+        }
+      }
+
+      function resetHandoffState() {
+        if (!window.confirm('Xóa toàn bộ phần nhập Link Figma, API và ghi chú Design/Backend?')) return
+        handoffState = {}
+        localStorage.removeItem(HANDOFF_STORAGE_KEY)
+        renderReport()
+      }
+
       function flashButtonLabel(btnId, tempText, fallbackText) {
         const btn = document.getElementById(btnId)
         if (!btn) return
@@ -808,22 +1203,35 @@
       }
 
       async function copyQaShareLink() {
-        const compact = {}
+        const compactQa = {}
         Object.keys(qaState).forEach((k) => {
           const v = qaState[k]
           if (v && (v.checked || v.status || (v.note && v.note.trim()))) {
-            compact[k] = v
+            compactQa[k] = v
           }
         })
-        const encoded = encodeQaPayload(compact)
+        const compactHandoff = {}
+        Object.keys(handoffState).forEach((k) => {
+          const v = handoffState[k]
+          if (v && (v.done || (v.ref && v.ref.trim()) || (v.note && v.note.trim()))) {
+            compactHandoff[k] = v
+          }
+        })
+        const hasQa = Object.keys(compactQa).length > 0
+        const hasHandoff = Object.keys(compactHandoff).length > 0
+        const payload = hasHandoff
+          ? { qa: compactQa, handoff: compactHandoff }
+          : compactQa
         const baseUrl = window.location.href.split('#')[0]
-        const shareUrl = Object.keys(compact).length ? `${baseUrl}#qa=${encoded}` : baseUrl
+        const shareUrl = hasQa || hasHandoff
+          ? `${baseUrl}#qa=${encodeQaPayload(payload)}`
+          : baseUrl
         try {
           history.replaceState(null, '', shareUrl)
           await navigator.clipboard.writeText(shareUrl)
-          flashButtonLabel('btn-share-qa', 'Đã copy link!', 'Copy link kèm QA')
+          flashButtonLabel('btn-share-qa', 'Đã copy link!', 'Copy link kèm dữ liệu')
         } catch {
-          window.prompt('Copy link kèm kết quả QA:', shareUrl)
+          window.prompt('Copy link kèm dữ liệu:', shareUrl)
         }
       }
 
@@ -861,10 +1269,12 @@
             './screenshots/'
           )
 
+          handoffItems = []
           marked.setOptions({ gfm: true, breaks: false })
           container.innerHTML = marked.parse(md)
 
           setupTesterColumns(container)
+          setupHandoffToolbar(container)
 
           container.querySelectorAll('table').forEach((table) => {
             const wrap = document.createElement('div')
