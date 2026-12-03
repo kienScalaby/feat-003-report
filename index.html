@@ -446,20 +446,31 @@
 
       .handoff-table th.col-handoff-title,
       .handoff-table td.col-handoff-title {
-        width: 24%;
-        min-width: 210px;
+        width: 21%;
+        min-width: 190px;
       }
 
       .handoff-table th.col-handoff-desc,
       .handoff-table td.col-handoff-desc {
         width: 34%;
-        min-width: 250px;
+        min-width: 240px;
+      }
+
+      .handoff-table th.col-handoff-ref,
+      .handoff-table td.col-handoff-ref {
+        width: 17%;
+        min-width: 165px;
+      }
+
+      .handoff-table td.col-handoff-ref a {
+        word-break: normal;
+        overflow-wrap: break-word;
       }
 
       .handoff-table th.col-handoff-input,
       .handoff-table td.col-handoff-input {
-        width: 32%;
-        min-width: 280px;
+        width: 28%;
+        min-width: 260px;
       }
 
       .handoff-link-row {
@@ -943,6 +954,7 @@
         table.classList.add('handoff-table')
         if (headerCells[0]) headerCells[0].classList.add('col-handoff-title')
         if (headerCells[1]) headerCells[1].classList.add('col-handoff-desc')
+        if (headerCells[2]) headerCells[2].classList.add('col-handoff-ref')
 
         const th = document.createElement('th')
         th.className = 'col-handoff-input'
@@ -956,6 +968,7 @@
           const cells = Array.from(tr.children)
           if (cells[0]) cells[0].classList.add('col-handoff-title')
           if (cells[1]) cells[1].classList.add('col-handoff-desc')
+          if (cells[2]) cells[2].classList.add('col-handoff-ref')
 
           const strongEl = cells[0]?.querySelector('strong')
           const rawTitle = (strongEl ? strongEl.textContent : cells[0]?.textContent || '').trim()
