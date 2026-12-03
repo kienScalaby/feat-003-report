@@ -1,10 +1,10 @@
 | Property | Value |
 | --- | --- |
 | Mã & Tên Tính năng | FEAT-003 — Quản lý `Passes` cấp Group, Tạo & Sửa Pass 1 Màn hình, `Default Project` & Sắp xếp `Group Settings` |
-| Trạng thái Spec gốc | DRAFTING (`30/11/2026` — `2026-11-30T09:43:35.219Z`) |
+| Trạng thái Spec gốc | **`APPROVED (02/12/2026)`** *(UTC `2026-12-02T05:52:25.893Z` — chốt 100% `DEC-01` → `DEC-10`)* |
 | Nhánh Dev & Tiến độ | `feat/feat-003` *(dựa trên `origin/main` `ddee1e340` — 18 file đã sửa, chưa commit)* |
 | Độ ưu tiên | P1 - Cao |
-| Cập nhật Báo cáo | `2026-12-01` |
+| Cập nhật Báo cáo | `2026-12-03` |
 
 # [FEAT-003] — BÁO CÁO TIẾN TRÌNH & ĐỐI CHIẾU NGHIỆM THU (`CO` RELEASE 1)
 
@@ -14,38 +14,41 @@
 
 ### 0.1 Tóm tắt Nghiệp vụ & Bảng Tiến độ Nhanh
 
-- **Mục tiêu:** Rút gọn trải nghiệm khởi tạo và vận hành **Passes** cho **Community Owner (`CO`)**: gom toàn bộ Pass của Group vào 1 danh sách phẳng, đơn giản hóa quy trình Tạo/Sửa Pass (di chuyển Preview sang cột phải, `Max Supply` mặc định `No Limit`, `Who can join`, `Default Project`, bỏ mã 4 chữ số, validate thiếu ảnh bìa, fix modal Crop `1280×800`, ép giá `¥` JPY số nguyên, chặn Xóa Pass đã phát hành, chặn Publish Paid Pass thiếu Stripe, ẩn sạch UI NFT/Blockchain/Gift/Crowdfunding/Promotion Codes), và đưa `Connected channels` (LINE, Email) lên vị trí **#1** trong `Group Settings`.
+- **Mục tiêu:** Rút gọn trải nghiệm khởi tạo và vận hành **Passes** cho **Community Owner (`CO`)**: gom toàn bộ Pass của Group vào 1 danh sách phẳng, gộp Tạo/Sửa Pass thành 1 màn hình duy nhất (5 trường cốt lõi ở mặt trước + khối thu gọn `Advanced options`, Preview bên phải kèm chỉnh màu, `Max Supply` mặc định `No Limit`, `Who can join`, `Default Project` lấy Project tạo đầu tiên, bỏ mã 4 chữ số, tự động `Listed` sau Publish, validate thiếu ảnh bìa, fix modal Crop `1280×800`, ép giá `¥` JPY số nguyên, bảo vệ Sửa/Xóa Pass đã xuất bản, chỉ kiểm tra Stripe khi Publish/List Paid Pass, ẩn sạch UI NFT/Blockchain/Gift/Crowdfunding/`Promotion Codes`), và sắp xếp `Group Settings` đưa `Connected channels` (LINE, Email) lên vị trí **#1** và đẩy `Pause`/`Archive Group` xuống cuối.
 
 | Khối chức năng | Trạng thái tổng | Chi tiết nhanh |
 | :--- | :---: | :--- |
-| **1. `Group Settings` đưa `Connected channels` lên #1** | ✅ **Đã xong phần sắp xếp** | Đã đổi tab mặc định & thứ tự sidebar (`settings/index.tsx`); kiểm tra label `未設定` & mô tả LINE |
-| **2. Màn Tạo / Sửa Pass — Logic, Validate, Preview phải & Crop `1280×800`** | ✅ **Đã xong phần không đụng layout gộp** | Preview qua phải, Crop `1280×800`, `Max Supply = No Limit`, `Who can join`, `¥` integer, check Stripe, banner LINE, validate Cover + scroll, bỏ mã 4 số (`Q-02`), ẩn `Create Custom Project` (`Q-06`), bỏ modal *Pass or Gift* |
-| **3. Màn Tạo / Sửa Pass — Gộp Step 2 vào 1 màn hình duy nhất** | 🔲 **Chưa làm (đụng UI mới / `Q-04`)** | Còn tách Step 1 & Step 2 (`Next`); chưa chuyển bộ chọn màu sang dưới Preview & chưa gom `Tùy chọn nâng cao` |
-| **4. Ẩn UI NFT / Blockchain / Gift / Crowdfunding / Promotion Codes** | ✅ **Đã xong (nhiều màn hình)** | Đã ẩn ở List, Filter, Create, Detail, Info *(giữ nguyên DB & luồng `CL`)* |
-| **5. Bảo vệ Xóa & Sửa Pass (`BR-06`, `Q-03`)** | ✅ **Đã xong UI Delete (`issued > 0`)** | Đã chặn nút Xóa trên Detail & Bulk List khi `issued > 0`; còn chờ BE chặn Server & khóa sửa giá sau giao dịch |
-| **6. Danh sách `Passes` cấp Group & tách `Store > Listed Passes`** | 🔲 **Chưa làm (chờ `FEAT-001` / UI mới)** | Chưa làm trang Passes cấp Group phẳng, filter Project (`>= 2` Projects), nhãn trạng thái `Draft`/`Listed`/`Unlisted`, Empty State 4 yếu tố & redirect sang `Pass Page > Share` (`FEAT-004`) |
+| **1. `Group Settings` đưa `Connected channels` lên #1** | 🟡 **Đã xong phần đầu (`#1`–`#4` + `Frequency Cap`)** | Đã đổi tab mặc định & thứ tự 5 tab đầu (`settings/index.tsx`); còn ghép đủ `#5 Edit Group` → `#6 Group Privacy` → `#7 Pause Group` → `#8 Archive Group` (`DEC-09`, phối hợp `FEAT-001-01`) |
+| **2. Màn Tạo / Sửa Pass — Logic, Validate, Preview phải & Crop `1280×800`** | ✅ **Đã xong phần không đụng layout gộp** | Preview qua phải, Crop `1280×800`, `Max Supply = No Limit`, `Who can join`, `¥` integer (`DEC-10`), check Stripe Paid Pass, banner LINE, validate Cover + scroll, bỏ mã 4 số (`DEC-04`), ẩn `Create Custom Project` (`DEC-03`), bỏ modal *Pass or Gift*. Còn hiển thị 1 dòng `Listing Quantity` cũ trên Detail (`DEC-05`) |
+| **3. Màn Tạo / Sửa Pass — Gộp Step 2 & `Advanced options` vào 1 màn hình** | 🔲 **Chưa làm (`DEC-04` mới chốt `02/12`)** | Mặt trước chỉ giữ **5 trường cốt lõi** (+ `Project`), chuyển bộ chọn màu xuống ngay dưới Preview, gom trường phụ vào khối thu gọn `Advanced options` (đóng mặc định), bỏ `Listing Quantity` trên Pass mới |
+| **4. Ẩn UI NFT / Blockchain / Gift / Crowdfunding / `Promotion Codes`** | ✅ **Đã xong (nhiều màn hình)** | Đã chốt chính thức tại `DEC-08` (ẩn ở List, Filter, Create, Detail, Info; giữ DB & để mã/Gift đang chạy chạy đến hết hạn) |
+| **5. Bảo vệ Xóa & Sửa Pass (`DEC-06`, `BR-04`)** | 🟡 **Đã xong UI Delete (`issued > 0`)** | Đã chặn nút Xóa trên Detail & Bulk List khi `issued > 0`; còn check thêm `ordersCount`, chặn Server, khóa đổi `Free↔Paid`/`1 lần↔Định kỳ`/`Activation`/`Expiration` & cho sửa Giá/Chu kỳ cho người mua mới kèm chú thích |
+| **6. Danh sách `Passes` cấp Group, tự động `Listed` & `Store > Listed Passes`** | 🔲 **Chưa làm (chờ `FEAT-001` / `FEAT-004`)** | Chưa làm trang Passes cấp Group phẳng, filter Project (`>= 2` Projects, `Default Project` = Project tạo đầu tiên), tự động `Listed` sau Publish (`DEC-02`, trừ `Private Pass`), Empty State 4 yếu tố & redirect sang `Pass Page > Share` (`FEAT-004`) |
 
-### 0.2 Trạng thái Quyết định (`DEC`) & Câu hỏi Mở (`Q`)
+### 0.2 Trạng thái Quyết định (`DEC-01` → `DEC-10`) & Các Task Liên quan (`02/12/2026`)
 
-#### Các Quyết định Đã chốt (`RESOLVED`)
+> Spec `FEAT-003` đã chuyển sang **`APPROVED (02/12/2026)`** — **đã chốt 100% (`Q-01` → `Q-07` thành `DEC-01` → `DEC-10`)**, không còn câu hỏi mở chặn triển khai.
 
-- `DEC-01` **— 1 danh sách `Passes` phẳng & quy tắc hiển thị `Project`:** 🔲 *Chờ làm cùng UI Group-level (`FEAT-001`).* *(Riêng phần ẩn `ProjectPicker` khi `<= 1` Project ở Tạo Pass đã xong.)*
-- `DEC-02` **— Phân tách `Passes` vs `Store > Listed Passes` & chuẩn trạng thái `Draft` / `Listed` / `Unlisted`:** 🔲 *Chờ làm cùng trang Passes cấp Group (`FEAT-001` / `FEAT-006`).* *(Đã ẩn tab `Gift` & `Crowdfunding` của CO ở Project Passes.)*
-- `DEC-03` **— Cơ chế `Default Project` khi tạo Pass:** ✅ *Đã làm trong `ProjectPicker.tsx` (ưu tiên `isDefault`, ẩn picker khi `<= 1` Project).*
-- `DEC-04` **— Giữ `Max Supply` mặc định `No Limit` & chỉ ẩn giao diện NFT / Blockchain / Gift / Crowdfunding:** ✅ *Đã làm toàn bộ trên List / Filter / Create / Detail / Edit.*
-- `DEC-05` **— Sắp xếp lại `Group Settings` đưa `Connected channels` lên #1:** ✅ *Đã làm tại `settings/index.tsx`.*
-- `DEC-06` **— Đơn vị tiền tệ cố định `¥` (JPY) số nguyên:** ✅ *Đã làm tại `create/index.tsx` & `edit/index.tsx`.*
-- `DEC-07` **— Nhãn `Who can join` giữ nguyên logic 4 loại quyền:** ✅ *Đã đổi nhãn tại Tạo / Đổi quyền / Chi tiết Pass, không đụng `Product Items`.*
+#### Toàn bộ Quyết định Đã chốt (`DEC-01` → `DEC-10`)
 
-#### Câu hỏi Mở (`OPEN`)
+- `DEC-01` **— 1 danh sách `Passes` phẳng & quy tắc hiển thị `Project`:** 🔲 *Chờ làm cùng UI Group-level (`FEAT-001`).* *(Đã ẩn `ProjectPicker` khi `<= 1` Project ở Tạo Pass.)*
+- `DEC-02` **— Phân tách `Passes` vs `Store > Listed Passes` & tự động `Listed` sau Publish:** 🔲 *Chờ gắn danh sách cấp Group (`FEAT-001` / `FEAT-006`) và tự động `Listed` khi Publish (trừ `Private Pass` không hiện trên Store, chỉ nhận qua link).* *(Đã ẩn tab `Gift` & `Crowdfunding` của CO.)*
+- `DEC-03` **— Cơ chế `Default Project` (lấy Project tạo đầu tiên / cũ nhất khi `>= 2` Projects):** 🟡 *FE đã ẩn `Create Custom Project` & ưu tiên `isDefault`; ⏳ chờ BE đồng bộ chọn Project tạo đầu tiên.*
+- `DEC-04` **— Bố cục 1 màn hình (5 trường chính + `Advanced options`), Validate & Bỏ mã 4 số:** 🟡 *Đã xong Preview bên phải, Crop `1280×800`, `Who can join`, validate & bỏ mã 4 số (`Publish Check` 1 bấm); 🔲 còn gom trường phụ vào `Advanced options` & kéo chọn màu xuống dưới Preview + redirect `Share` (`FEAT-004`).*
+- `DEC-05` **— `Max Supply` & tương thích `Listing Quantity` cũ:** 🟡 *Đã mặc định `Max Supply = No Limit`; 🔲 còn ẩn `Listing Quantity` ở Pass mới và hiển thị 1 dòng `Listing Quantity` cũ trên Chi tiết Pass.*
+- `DEC-06` **— Quy tắc Sửa & Xóa Pass đã xuất bản:** 🟡 *Đã chặn UI Delete khi `issued > 0`; 🔲 còn check `ordersCount`, khóa đổi `Miễn phí ↔ Có phí`, `1 lần ↔ Định kỳ`, `Activation`, `Expiration`, cho sửa Giá/Chu kỳ cho người mua mới (đổi giá Subscription cũ tách sang task sau Release 1), và chờ BE chặn Server.*
+- `DEC-07` **— Ma trận kiểm tra Stripe Connect:** 🟡 *FE đã chặn Publish Paid Pass thiếu Stripe & cho `Save Draft`; ⏳ chờ BE gỡ check Stripe khỏi `Draft`/`Free Pass` và đồng bộ check khi Publish Draft cũ / List Paid Pass.*
+- `DEC-08` **— Ẩn UI NFT / Blockchain / Gift / Crowdfunding / `Promotion Codes` giữ DB:** ✅ *Đã ẩn toàn bộ trên List / Filter / Create / Detail / Edit (dữ liệu & mã/Gift đang chạy tiếp tục hoạt động đến hết hạn).*
+- `DEC-09` **— Thứ tự mới `Group Settings`:** 🟡 *Đã đặt `1. Connected channels` lên đầu (mục `#1`–`#4` + `Frequency Cap`); 🔲 còn xếp đủ `#5 Edit Group` → `#6 Group Privacy` → `#7 Pause Group` → `#8 Archive Group` (`FEAT-001-01`).*
+- `DEC-10` **— Đơn vị tiền tệ cố định `¥` (JPY) số nguyên:** ✅ *Đã làm tại `create/index.tsx` & `edit/index.tsx`.*
 
-- `Q-01` *(Yama)* — Duyệt bảng chi tiết các trường NFT/Blockchain/Gift/Crowdfunding ẩn *(gồm `Promotion Codes`)*. **Trạng thái Code:** Đã ẩn sẵn theo đề xuất.
-- `Q-02` *(Yama & Product Lead)* — Xác nhận chính thức bỏ mã xác nhận 4 chữ số (`Saving as Final`) khi Publish. **Trạng thái Code:** Đã thay bằng `ModalConfirm` 1 bấm ở Create / Detail / Edit / List *(giữ 4 số cho Delete)*.
-- `Q-03` *(Yama)* — Trạng thái mặc định sau Publish (`Listed` vs `Unlisted`) & danh sách trường khóa sau giao dịch. **Trạng thái Code:** 🔲 Chờ chốt.
-- `Q-04` *(Yama)* — Giữ `Subscription` (Tháng/Năm), bỏ `Listing Quantity` trùng `Max Supply`, gom trường phụ vào `Tùy chọn nâng cao` khi gộp 1 màn hình. **Trạng thái Code:** 🔲 Chờ chốt.
-- `Q-05` *(Yama)* — Tạm giữ `Edit Group`, `Group Privacy`, `Archive Group`, `Pause Group`, `Frequency Cap` ở mục 5 `Group Settings`. **Trạng thái Code:** ✅ Đang giữ ở mục 5.
-- `Q-06` *(Dev FE/BE)* — BE trả cờ `isDefault` cho Group `>= 2` Projects + ẩn nút `Create Custom Project`. **Trạng thái Code:** FE đã ẩn `Create Custom Project` & ưu tiên `isDefault`; ⏳ chờ BE chuẩn hóa cờ `isDefault`.
-- `Q-07` *(Dev BE)* — Check tài khoản thanh toán (`Stripe`) khi Publish Paid Pass, gỡ khóa `Max Supply` cho `onChainId` cũ, chặn Delete/Edit ở Server, và rà bảng gắn `Project` cho Milestone 2. **Trạng thái Code:** FE đã chặn Publish Paid Pass thiếu Stripe & chặn Delete khi `issued > 0`; ⏳ chờ BE đồng bộ Server.
+#### Tình trạng Các Task Liên quan trên `md.is.community` (`02/12/2026`)
+
+| Task | Trạng thái | Cập nhật nổi bật (`02/12/2026`) |
+| :--- | :---: | :--- |
+| **`FEAT-001`** *(Left Menu CO, `View as Member` & 4 Luật)* | **`APPROVED`** | Updated `DEC-05`: `Introduction` **luôn hiển thị** phía Member (UI mặc định *"Nội dung đang được cập nhật"* khi chưa setup); chỉ ẩn `Store`, `Product List`, `Portal/Review` khi rỗng |
+| **`FEAT-001-01`** *(API Contract, Left Menu & gộp `Group Settings`)* | `Đang mở` *(due `08/12`)* | Bổ sung phạm vi gộp `Edit Group`, `Group Privacy`, `Archive Group`, `Pause Group` vào `Group Settings` (`Tâm` BE, `Hoàng` FE, thống nhất route LINE/Email với `Kiên`) |
+| **`FEAT-001-02`** *(Ẩn mục trống Member, Empty State CO & LINE Onboarding)* | `Đang mở` *(due `08/12`)* | Cập nhật `Introduction` mặc định + phạm vi LINE Onboarding (`Hoàng`); `Kiên` bàn giao route Tạo Pass (`001-03`) & làm dòng nhắc Home (`002-01`) |
 
 ---
 
@@ -80,11 +83,11 @@ flowchart LR
 
 ## PHẦN 2: ĐỐI CHIẾU CHI TIẾT TỪNG MÀN HÌNH & ẢNH TRƯỚC / SAU (`1280×800`)
 
-### 2.1 Trang `Group Settings` — Đưa `Connected channels` lên vị trí #1 (`DEC-05`, `AC-05`)
+### 2.1 Trang `Group Settings` — Đưa `Connected channels` lên vị trí #1 (`DEC-09`, `BR-06`)
 
 - **File sửa:** `settings/index.tsx`
-- **Thay đổi:** Đổi tab mặc định & fallback từ `alias` sang `channelConnection`; sắp xếp sidebar đúng thứ tự: `1. Channel Connection` → `2. Login/Register Requirement` → `3. Group Alias` → `4. Analytics & Tracking` → `5. Frequency Cap (Weekly Limit)`.
-- **Trạng thái:** ✅ Đã xong.
+- **Thay đổi:** Đổi tab mặc định & fallback từ `alias` sang `channelConnection`; sắp xếp sidebar hiện tại: `1. Channel Connection` → `2. Login/Register Requirement` → `3. Group Alias` → `4. Analytics & Tracking` → `5. Frequency Cap (Weekly Limit)`.
+- **Trạng thái:** 🟡 Đã xong phần đầu `#1`–`#4` & `Frequency Cap` *(còn ghép `#5 Edit Group` → `#6 Group Privacy` → `#7 Pause Group` → `#8 Archive Group` theo `DEC-09` & `FEAT-001-01`)*.
 
 | Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
 | :--- | :---: | :---: |
@@ -92,14 +95,14 @@ flowchart LR
 
 ---
 
-### 2.2 Danh sách `Passes` — Ẩn `Gift` / `Crowdfunding` / `On Blockchain` & Khóa Xóa hàng loạt (`DEC-04`, `BR-04`, `BR-06`)
+### 2.2 Danh sách `Passes` — Ẩn `Gift` / `Crowdfunding` / `On Blockchain` & Khóa Xóa hàng loạt (`DEC-08`, `DEC-06`, `BR-04`, `BR-05`)
 
 - **File sửa:** `project/index.tsx`, `Project-Item-Card/index.tsx`, `Project-Filter-Item/index.tsx`, `pages/.../project/index.tsx`
 - **Thay đổi:**
   - Ẩn tab `Gift` & `Crowdfunding` của CO; ẩn badge `On Blockchain`, lọc & nút bulk `Publish on Blockchain`.
   - Bỏ modal trung gian chọn *Pass or Gift* khi bấm Tạo Pass (http://192.168.1.30:3000/en/community/184/project).
   - Khóa Xóa hàng loạt khi có Pass đã phát hành (`issued > 0`) và thay xác nhận bulk Save as Final sang 1-click confirm (`ModalConfirm`).
-- **Còn chưa làm (nhóm `B2`):** Gom danh sách Passes cấp Group phẳng (khi `>= 2` Projects hiện bộ lọc & nhãn Project chữ nhỏ), chuẩn hóa bộ lọc `Draft` / `Listed` / `Unlisted`, Empty State 4 yếu tố (`FEAT-001`), tách `Store > Listed Passes`.
+- **Còn chưa làm (`DEC-01`, `DEC-02`, `DEC-06`):** Gom danh sách Passes cấp Group phẳng (khi `>= 2` Projects hiện bộ lọc & nhãn Project chữ nhỏ), check thêm `ordersCount > 0` khi Xóa, tự động `Listed` sau Publish (trừ `Private Pass`), Empty State 4 yếu tố (`FEAT-001`), tách `Store > Listed Passes`.
 
 | Hạng mục | Trước (`origin/main`) | Sau (`feat/feat-003`) |
 | :--- | :---: | :---: |
@@ -124,8 +127,10 @@ flowchart LR
 | **Chặn Publish Paid Pass thiếu Stripe *(vẫn cho `Save Draft`)***<br>http://192.168.1.30:3000/setting?settingTab=sellerSettings | Không chặn / không hiện nhắc cài thanh toán trước khi Publish | Chặn Publish Paid Pass khi chưa nối Stripe, giữ `Save Draft` & hiện link tới Seller Settings *(chưa chụp ảnh vì Group `184` đã nối Stripe)* |
 | **Bỏ mã xác nhận 4 chữ số (`Q-02`) khi Publish**<br>http://192.168.1.30:3000/en/community/184/project/332/membership/create | Hiện modal nhập 4 chữ số (`Saving as Final`) | Thay bằng `ModalConfirm` 1 bấm ở Create / Detail / Edit / Bulk List *(giữ xác nhận khi Delete)* |
 
-- **Hạng mục còn chờ (`B2`):**
-  - 🔲 **Chưa làm (`B2`):** Gộp Step 2 chỉnh màu vào cột phải dưới `Pass Preview` thành 1 trang duy nhất, gom `Tùy chọn nâng cao` (`Q-04`), ẩn `Listing Quantity` trùng lặp (`Q-04`), gỡ khóa `Max Supply` theo `onChainId` cũ (`Q-07`).
+- **Hạng mục còn lại sau bản `APPROVED (02/12)`:**
+  - 🔲 **Gộp 1 màn hình (`DEC-04`, `DEC-05`):** Mặt trước chỉ giữ **5 trường cốt lõi** (+ `Project`), kéo bộ chọn màu xuống ngay dưới `Pass Preview`, gom trường phụ vào khối thu gọn **`Advanced options`** (đóng mặc định), bỏ `Listing Quantity` trên Pass mới & gỡ khóa `Max Supply` theo `onChainId` cũ.
+  - 🔲 **Bảo vệ Sửa Pass đã có người giữ/đơn hàng (`DEC-06`) & Stripe Draft/Free (`DEC-07`):** Khóa đổi `Miễn phí ↔ Có phí`, `1 lần ↔ Định kỳ`, `Activation date`, `Expiration date`; cho sửa Giá/Chu kỳ cho người mua mới kèm ghi chú; chờ BE gỡ check Stripe cho `Draft`/`Free Pass`.
+  - 🔲 **Hiển thị `Listing Quantity` cũ trên Chi tiết Pass (`DEC-05`):** Pass cũ có `Listing Quantity` riêng hiển thị thành 1 dòng thông tin rõ ràng.
 
 ---
 
@@ -143,16 +148,16 @@ flowchart LR
 
 ## PHẦN 3: KIẾN TRÚC, QUY TẮC NGHIỆP VỤ & TIÊU CHÍ NGHIỆM THU (`BR` & `AC`)
 
-### 3.1 Ma trận Quy tắc Nghiệp vụ (`BR-01` → `BR-06`)
+### 3.1 Ma trận Quy tắc Nghiệp vụ (`BR-01` → `BR-06` theo `APPROVED 02/12`)
 
-| Mã Rule | Nội dung theo Spec `30/11` | Trạng thái triển khai |
+| Mã Rule | Nội dung theo Spec `APPROVED 02/12` | Trạng thái triển khai |
 | :-: | :--- | :---: |
-| **`BR-01`** | Group `0`/`1` Project ẩn bộ lọc & chữ Project; `>= 2` Projects chọn sẵn `Default Project` và ẩn `Create Custom Project` | 🟡 **Xong một nửa** *(xong `ProjectPicker` ở Create Pass; còn chờ danh sách Passes cấp Group)* |
-| **`BR-02`** | Tách rõ `Passes` (tất cả trạng thái, nơi tạo duy nhất) vs `Store > Listed Passes` (chỉ `Listed`, không nút tạo) | 🔲 **Chưa làm** *(chờ UI/route `FEAT-001` & `FEAT-006`)* |
-| **`BR-03`** | Validate Cover & field thiếu + scroll; Paid Pass `¥` integer & chặn Publish thiếu Stripe (cho Draft); Crop `Save` trong `1280×800`; gộp 1 màn hình & redirect sang `Share` | 🟡 **Xong 80%** *(xong toàn bộ validate, `¥`, Stripe, Crop `1280×800`, Preview phải; còn gộp Step 2 & redirect sang `FEAT-004`)* |
-| **`BR-04`** | Ẩn hoàn toàn UI NFT/WAX/Blockchain/Gift/Crowdfunding mà không xóa dữ liệu DB | ✅ **Đã xong** |
-| **`BR-05`** | `Group Settings` mở mặc định `#1 Connected channels` đúng thứ tự 5 nhóm; Tạo Pass có lối dẫn tới đây | ✅ **Đã xong phần Settings & Tạo Pass** *(còn trỏ đồng bộ từ Home `FEAT-002`)* |
-| **`BR-06`** | Cho Xóa nếu `Draft` hoặc `0` holder/`0` order; khóa Xóa & chặn ở Server nếu đã có người giữ/đơn hàng | 🟡 **Xong tầng UI theo `issued > 0`** *(chờ thêm check `ordersCount` & validate phía BE `Q-07`)* |
+| **`BR-01`** | Danh sách `Passes` cấp Group phẳng; `0`/`1` Project ẩn mọi chữ Project; `>= 2` Projects hiện lọc & chọn sẵn Project tạo đầu tiên (cũ nhất), ẩn `Create Custom Project` | 🟡 **Xong phần `ProjectPicker` (`create`)** *(chờ danh sách `Passes` cấp Group & BE trả Project tạo đầu tiên `DEC-03`)* |
+| **`BR-02`** | `Draft` chỉ cần Tên (không check Stripe); `Free Pass` không check Stripe; `Paid Pass` chỉ check Stripe khi Publish/List; Crop `Save` gọn `1280×800`; bỏ mã 4 số (`Publish Check` 1 bấm) | 🟡 **Xong validate, `¥`, Crop, bỏ mã 4 số & check Stripe Publish Paid Pass** *(còn chờ BE gỡ check Stripe cho `Draft`/`Free Pass`, rà `Save Draft` & gộp `Advanced options`)* |
+| **`BR-03`** | Publish xong tự động `Listed` (trừ `Private Pass` không hiện trên Store) và chuyển sang `Pass Page > Share`; Store stock = `Max Supply - issued` (Pass cũ giữ & hiện 1 dòng `Listing Quantity`) | 🔲 **Chưa làm** *(chờ khớp nối `FEAT-004`, tự động `Listed` & hiển thị 1 dòng `Listing Quantity` cũ)* |
+| **`BR-04`** | `0` người nhận & `0` đơn hàng cho Xóa; `>= 1` người nhận/đơn hàng cấm Xóa (UI & Server), khóa `Free↔Paid`/`1 lần↔Định kỳ`/`Activation`/`Expiration`, cho sửa Giá/Chu kỳ cho người mua mới | 🟡 **Xong chặn Xóa UI (`issued > 0`)** *(còn check `ordersCount`, khóa trường sửa trên Edit & chặn phía BE)* |
+| **`BR-05`** | Ẩn hoàn toàn UI NFT/WAX/Blockchain/Gift/Crowdfunding/`Promotion Codes` mà không xóa DB (mã/Gift đang chạy tiếp tục đến hết hạn) | ✅ **Đã xong** |
+| **`BR-06`** | `Group Settings` mở mặc định `#1 Connected channels`, xếp đủ `#1` → `#8` với `Pause Group` & `Archive Group` ở cuối (tạm giữ `Frequency Cap` ở Release 1) | 🟡 **Xong `#1`–`#4` + `Frequency Cap`** *(còn ghép `#5 Edit Group` → `#8 Archive Group` theo `DEC-09` & `FEAT-001-01`)* |
 
 ### 3.2 Kết quả Kiểm tra Kỹ thuật & Checklist Dev
 
@@ -162,5 +167,6 @@ flowchart LR
   - [x] `node tests/unit/sso-verify-later.test.cjs`: **11/11 pass**
   - [x] Chụp ảnh đối chiếu Trước / Sau ở viewport `1280×800`: **13 cặp ảnh Before/After** *(riêng case thiếu Stripe chưa kích hoạt trực tiếp vì Community `184` đã cài Stripe sẵn)*
 - **Hạng mục ngoài phạm vi `FEAT-003`:**
-  - Chuyển đổi `Project` gắn với Pass/Item *(Milestone 2 — tách ticket riêng, không chặn Release 1)*.
-  - `Pass Page > Share`, `Tracking Links`, `Members` (`FEAT-004`), Member Join / Mobile `My Passes` (`FEAT-005`), `Store > Offer ID` (`FEAT-006`).
+  - Chính sách đổi giá / xác nhận đồng ý gia hạn cho khách `Subscription` hiện hữu *(tách thành task riêng sau Release 1 — `DEC-06`)*.
+  - `Pass Page > Share`, `Tracking Links`, `Members` (`FEAT-004`), Member Join / Mobile `My Passes` (`FEAT-005`), `Store > Offer ID` (`FEAT-006` Release 2), dời `Frequency Cap` sang `Direct Marketing` (Release 3).
+  - Chuyển đổi `Project` gắn với Pass/Item *(đã xác nhận 4 bảng: `project_members`, `templates`, `product_offers`, `crowd_funding`)* & vị trí mới cho `Create Project` / `CL`.
