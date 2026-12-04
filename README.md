@@ -134,13 +134,15 @@ flowchart LR
 
 ### 2.5 Mốc 2 (UI mới theo Figma `FEAT-003` — Pass Card, Create/Edit 1 màn hình & Trang Passes cấp Group cho `CO`)
 
-- **Figma tham chiếu:** `ScalablyMembership--dev3-` (`FEAT-003`: `MacBook Pro 16" - 1159`, `1187`, `1188`, `Passes - Empty`).
+- **Figma tham chiếu:** `ScalablyMembership--dev3-` (`FEAT-003`: `MacBook Pro 16" - 1159`, `1187`, `1188`, `1189`, `1176`, `1191`, `Frame 1707481254`, `Passes - Empty`).
 - **Thay đổi đã làm trên working tree `feat/feat-003`:**
   1. **Thẻ Pass lanyard & Preview dùng chung** (`PassCardVisuals.tsx`, `PassAppearanceSidebar.tsx`, `Project-Item-Card/index.tsx`, `project/index.tsx`):
-     - Đục lỗ dây đeo `PassLanyardHeader`, khung ảnh vuông `1:1` (giữ nguyên tỉ lệ & logic crop ảnh hiện tại ở `useImageCropUploadQueue.tsx`), badge trạng thái 1 pill góc dưới phải, hỗ trợ Light Theme & Custom/Dark Theme theo `dataBackground`, 3 dòng thông số căn 2 đầu (`Max Supply`, `Stock in Store`, `Issued`), nút `More` cao `48px` & menu nổi, lưới 4 cột `gap-6`.
+     - Thẻ **Passes List (`1159`)**: đục lỗ dây đeo `PassLanyardHeader`, khung ảnh vuông `1:1` (giữ nguyên logic & tỉ lệ crop hiện tại `useImageCropUploadQueue.tsx`), badge trạng thái 1 pill góc dưới phải, tên & giá (`taxMode="hidden"`, không kèm dòng `(Tax ...)` dưới giá), 3 dòng thông số căn 2 đầu (`Max Supply`, `Stock in Store`, `Issued`), nút `More` cao `48px` & menu nổi, hỗ trợ Light/Dark Theme theo `dataBackground`, lưới 4 cột `gap-6`.
+     - Thẻ **Preview Create/Edit (`1187`)**: khung ảnh đứng `aspect-[256/343]` khớp tỉ lệ crop hiện tại, nhãn thuế hiển thị **inline** cạnh giá (`taxMode="inline"`), kèm mục `Pass Appearance -> Customize` mở Modal `CardAppearanceCustomizer` (`1191` / `Frame 1707481254`).
   2. **Create / Edit Pass 1 màn hình** (`create/index.tsx`, `edit/index.tsx`, `CoverImageUploader.tsx`):
-     - Gộp Cấu hình + Preview + Tùy biến giao diện thành **1 màn hình** (nút `Customize` dưới `Member Pass Preview` mở Modal `CardAppearanceCustomizer`; ẩn stepper Step 1/Step 2).
-     - Mặt trước giữ `Cover` + `Name of Pass` + `Payment Option` + `Price` + `Expiration` (`No expiration date` mặc định tick ở Create, `activatedAt` mặc định ngày hiện tại) + `Who can join` + `ProjectPicker`; gom các trường phụ vào `Advanced Options` đóng mặc định (`Payment Plan` và `Max Supply` tách mỗi mục 1 hàng, tự mở nếu có lỗi validate).
+     - Gộp Cấu hình + Preview + Tùy biến giao diện thành **1 màn hình** (ẩn stepper Step 1/Step 2).
+     - Mặt trước giữ `Member Pass Cover` (`256×343px`) + `Name of Pass` + `Payment Option` + `Price` + `Expiration` (`No expiration date` mặc định tick ở Create, `activatedAt` mặc định ngày hiện tại) + `Who can join` + `ProjectPicker` (tự động ẩn khi `<= 1` project theo Figma `1176`); khi Paid Pass chưa nối Stripe hiện banner đỏ `Connect Your Stripe Account` ở đầu trang & khóa nút `Publish` (`Save as Draft` vẫn bật theo Figma `1189`).
+     - Gom các trường phụ vào accordion `Advanced Options` đóng mặc định (`Payment Plan` và `Max Supply` tách mỗi mục 1 hàng, tự mở nếu có lỗi validate).
   3. **Trang thêm mới `Passes` cấp Group cho `CO`** (`src/pages/community/[communityId]/passes/index.tsx`, `src/modules/passes/index.tsx`, `PassesEmptyState.tsx`, `SearchableProjectFilter.tsx`):
      - Mở phẳng toàn bộ Pass của Group qua `GET /templates?communityId=...&kind=membership` (không đi qua Project trước; giữ nguyên trang Project cũ `/project/[id]` cho `CL`).
      - Empty state `No Passes yet` + nút **Create Your First Pass** + 2 thẻ **What members will see** / **What you'll need**.
